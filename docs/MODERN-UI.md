@@ -18,7 +18,7 @@ Tekan **Ctrl+F5** sesudahnya. Tidak ada service atau port tambahan, dan Config/V
 | Daftar perangkat | Tabel polos | Kartu **Total ONU / Online / Offline / Kritis** di atas tabel; status, RX power, dan suhu menjadi **badge** berwarna; tombol Summon berwarna aksen |
 | Halaman device | Tab bergaya tab-folder | Tab menjadi kontrol segmen (pill); kolom label/nilai sejajar |
 | Tabel, form, tombol, popup | Gaya bawaan | Sudut membulat, header huruf kecil kapital, hover baris, fokus input |
-| Layar HP (< 900 px) | Tidak responsif | Sidebar menjadi bar menu yang bisa digeser; kartu dan donat menyusun ke bawah |
+| Layar HP (≤ 900 px) | Tidak responsif | Bar atas (menu, logo, keluar), tab bawah Overview/Devices/Faults, dan laci menu dari kiri (menu tambahan + Administrasi); kartu menyusun satu kolom |
 
 Kartu statistik memakai definisi yang sama dengan grafik Overview: **online** = inform terakhir < 6 menit, **kritis** = RX power ≤ −27 dBm. Offline = Total − Online.
 
@@ -57,3 +57,13 @@ Semua CSS ada di `scripts/lib/modern-ui.js` (fungsi `r(selektor, aturan)`). Leba
 ## Status pengujian
 
 Diuji di **Chrome** terhadap bundle GenieACS 1.2.13 asli (yang sudah dipatch) dengan Config `ui-config.json` repo ini, 84 ONT tiruan, dan server tiruan untuk API UI (tanpa MongoDB): 34 pemeriksaan otomatis lolos (tata letak, tiga gaya grafik dan penyimpanannya, kartu statistik, badge, navigasi Admin, peralihan Klasik ↔ Modern, 11 tema, tanpa error JS). Dicek visual pada 1440 px dan 390 px. **Belum diuji pada server produksi dengan data ONT nyata.** Coba dulu di satu browser, dan ingat bahwa Klasik tinggal satu klik.
+
+## Tampilan ponsel
+
+- `index.html` GenieACS tidak punya `<meta name="viewport">`, sehingga ponsel merender halaman selebar 980 px (tata letak mobile tidak pernah aktif). Tata letak modern menambahkan meta viewport saat berjalan (dan melepasnya lagi bila memakai tata letak Klasik). Bila Chrome HP memakai mode "Situs desktop", meta ini diabaikan oleh browser; sidebar tetap tampil dengan tinggi layar dinamis (`100dvh`) sehingga tombol **Log out** di dasar sidebar tidak terpotong bilah alamat.
+- Bar atas dan tab bawah dibuat dari DOM GenieACS yang sama dengan CSS; hanya tombol menu dan tombol keluar yang disisipkan lewat JavaScript (di `<html>`, di luar akar Mithril). Tombol keluar memanggil tombol *Log out* asli (dengan konfirmasi).
+- Ringkasan Overview di ponsel: kartu Total/Online/Offline/Kritis 2×2, donat 96 px, kolom persen disembunyikan (tersedia di mode Progress Bar / Kartu KPI).
+
+## Komposisi warna
+
+Tiap tema punya token latar halaman (`bg`), permukaan kartu (`sf`), sidebar/header (`hd`), teks, teks redup, aksen, dan palet grafik (`cp`). Pedoman yang dipakai: teks dan teks redup ≥ 4,5:1 terhadap kartu; palet grafik ≥ 3,4:1 (terang) / ≥ 4:1 (gelap); kartu harus terpisah dari latar (latar terang diberi semburat warna tema, latar gelap lebih gelap dari kartu). Warna merah/oranye/kuning dari Config tetap sebagai penanda status, hanya diselaraskan kejenuhan dan kecerahannya per tema.
