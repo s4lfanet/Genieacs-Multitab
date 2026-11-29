@@ -4,6 +4,24 @@ Paket tampilan dan otomasi untuk **GenieACS 1.2.x** (TR-069 ACS). Dipakai untuk 
 
 Semuanya dipasang lewat **data MongoDB** (Config, Virtual Parameters, Provisions). Kode program GenieACS tidak di-patch. Hanya fitur branding yang menulis 2 file tampilan, dan itu opsional.
 
+## Tampilan modern
+
+Sidebar kiri, dashboard Overview (donat / progress bar / kartu KPI), 11 tema terang & gelap, dan tampilan ponsel dengan bar atas, tab bawah, serta laci menu. Detail: [docs/MODERN-UI.md](docs/MODERN-UI.md) dan [docs/TEMA.md](docs/TEMA.md).
+
+| Tema gelap | Tema terang |
+|---|---|
+| ![Overview tema gelap](docs/screenshots/overview-gelap.png) | ![Overview tema terang](docs/screenshots/overview-terang.png) |
+
+| Daftar perangkat | Gaya Kartu KPI |
+|---|---|
+| ![Daftar perangkat](docs/screenshots/devices.png) | ![Overview gaya Kartu KPI](docs/screenshots/overview-kartu-kpi.png) |
+
+| Pilihan tema | Ponsel | Ponsel (menu) | Ponsel (tema lain) |
+|---|---|---|---|
+| ![Pilihan tema](docs/screenshots/pilihan-tema.png) | ![Overview di ponsel](docs/screenshots/mobile-overview.png) | ![Laci menu di ponsel](docs/screenshots/mobile-menu.png) | ![Overview ponsel tema Mawar](docs/screenshots/mobile-overview-terang.png) |
+
+*Data pada gambar adalah data contoh (bukan pelanggan sebenarnya).*
+
 ## Screenshot
 
 | Ringkasan | WAN & WiFi | Admin Web (incl. ACS) |
