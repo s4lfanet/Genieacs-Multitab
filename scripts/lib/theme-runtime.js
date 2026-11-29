@@ -13,7 +13,7 @@
   // bg = latar halaman, sf = permukaan (laci/popup), hd = latar header, mu = teks redup, cp = palet grafik (pie)
   var T = [
     { id: "terang", n: "Terang", dark: 0, bg: "#ffffff", sf: "#ffffff", hd: "#f2eddf", mu: "#666666",
-      c: ["#ebe0bf", "#b9b098", "#f2ebd5", "#046380", "#002f2f"], cp: null },
+      c: ["#ebe0bf", "#b9b098", "#f2ebd5", "#046380", "#002f2f"], cp: ["#046380", "#1f93ad", "#3f9a6b", "#7b5ea7", "#5879a8", "#8cc3d1"] },
     { id: "cerah", n: "Cerah", dark: 0, bg: "#f4f6fb", sf: "#ffffff", hd: "#ffffff", mu: "#64748b",
       c: ["#e2e8f0", "#94a3b8", "#f1f5f9", "#2563eb", "#0f172a"], cp: ["#2563eb", "#0ea5e9", "#10b981", "#8b5cf6", "#06b6d4", "#6366f1"] },
     { id: "laut", n: "Laut", dark: 0, bg: "#fbfdff", sf: "#ffffff", hd: "#dbeaf6", mu: "#5b6b7b",
@@ -27,7 +27,7 @@
     { id: "midnight", n: "Midnight", dark: 1, bg: "#0b1220", sf: "#111a2e", hd: "#0d1526", mu: "#8b9bb4",
       c: ["#1f2b45", "#33466b", "#16213a", "#4f8ff7", "#e6edf7"], cp: ["#4f8ff7", "#22d3ee", "#34d399", "#a78bfa", "#38bdf8", "#818cf8"] },
     { id: "gelap", n: "Gelap", dark: 1, bg: "#16181b", sf: "#1f2328", hd: "#1b1e22", mu: "#9aa3ad",
-      c: ["#343a42", "#4a525c", "#242830", "#6fb9d8", "#e4e7ea"], cp: null },
+      c: ["#343a42", "#4a525c", "#242830", "#6fb9d8", "#e4e7ea"], cp: ["#6fb9d8", "#4aa3c6", "#6fcf97", "#a78bfa", "#8aa4e8", "#5fd0c8"] },
     { id: "gelap-laut", n: "Gelap Laut", dark: 1, bg: "#0f1620", sf: "#162030", hd: "#121c2a", mu: "#8fa3b8",
       c: ["#27364a", "#3b4f68", "#1a2535", "#6cb6ee", "#e3ebf5"], cp: ["#6cb6ee", "#4a9fe0", "#2b7fc4", "#5fd0d0", "#8a9cf0", "#a7cdf0"] },
     { id: "gelap-hutan", n: "Gelap Hutan", dark: 1, bg: "#101612", sf: "#18221b", hd: "#131b15", mu: "#93a897",
@@ -197,17 +197,31 @@
     var x = m[1].length === 3 ? m[1].replace(/./g, function (c) { return c + c; }) : m[1];
     var r = parseInt(x.substr(0, 2), 16) / 255, g = parseInt(x.substr(2, 2), 16) / 255, b = parseInt(x.substr(4, 2), 16) / 255;
     var mx = Math.max(r, g, b), mn = Math.min(r, g, b), dl = mx - mn;
-    if (dl < 0.08) return { h: 0, s: 0 };
+    var l = (mx + mn) / 2;
+    if (dl < 0.08) return { h: 0, s: 0, l: l };
     var hh = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4;
-    return { h: (hh * 60 + 360) % 360, s: dl / (1 - Math.abs(mx + mn - 1) || 1) };
+    return { h: (hh * 60 + 360) % 360, s: dl / (1 - Math.abs(mx + mn - 1) || 1), l: l };
+  }
+  function hx(h, s, l) {
+    var a = s * Math.min(l, 1 - l);
+    function f(n) {
+      var k = (n + h / 30) % 12, c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      return ("0" + Math.round(c * 255).toString(16)).slice(-2);
+    }
+    return "#" + f(0) + f(8) + f(4);
   }
   window.acsChartColor = function (color, idx) {
-    var pal = cur().cp;
-    if (!pal) return color;
-    var c = hs(color);
+    var t = cur(), pal = t.cp, c = hs(color);
     if (!c || c.s < 0.15) return color;
-    if (c.h < 70 || c.h >= 335) return color;
-    return pal[(idx || 0) % pal.length];
+    if (c.h >= 70 && c.h < 335) return pal ? pal[(idx || 0) % pal.length] : color;
+    // merah/oranye/kuning (semantik: waspada/kritis): hue dipertahankan, kuning neon -> amber, kejenuhan & kecerahan disesuaikan
+    // tema agar tidak mencolok di latar terang maupun gelap; urutan gelap-terang (off > 24h ... > 30d) tetap terbaca
+    var h = c.h >= 335 ? c.h - 360 : c.h;
+    if (h >= 40) h = 43;
+    var s = Math.min(c.s, 0.8), l;
+    if (c.l >= 0.42) l = t.dark ? Math.min(Math.max(c.l, 0.58), 0.68) : Math.min(c.l, 0.5);
+    else l = t.dark ? 0.4 + c.l * 0.45 : 0.3 + c.l * 0.35;
+    return hx((h + 360) % 360, s, l);
   };
 
   // ---------- elemen melayang ----------
