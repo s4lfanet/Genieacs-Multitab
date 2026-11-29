@@ -14,6 +14,8 @@
   var T = [
     { id: "terang", n: "Terang", dark: 0, bg: "#ffffff", sf: "#ffffff", hd: "#f2eddf", mu: "#666666",
       c: ["#ebe0bf", "#b9b098", "#f2ebd5", "#046380", "#002f2f"], cp: null },
+    { id: "cerah", n: "Cerah", dark: 0, bg: "#f4f6fb", sf: "#ffffff", hd: "#ffffff", mu: "#64748b",
+      c: ["#e2e8f0", "#94a3b8", "#f1f5f9", "#2563eb", "#0f172a"], cp: ["#2563eb", "#0ea5e9", "#10b981", "#8b5cf6", "#06b6d4", "#6366f1"] },
     { id: "laut", n: "Laut", dark: 0, bg: "#fbfdff", sf: "#ffffff", hd: "#dbeaf6", mu: "#5b6b7b",
       c: ["#cfe3f3", "#9db8cf", "#e6f0f8", "#0b5fa5", "#08305a"], cp: ["#0b5fa5", "#2b8fd9", "#6cb6ee", "#00a3a3", "#5b6fd6", "#9fc8ea"] },
     { id: "hutan", n: "Hutan", dark: 0, bg: "#fcfefb", sf: "#ffffff", hd: "#dcefd6", mu: "#5a6b5c",
@@ -22,6 +24,8 @@
       c: ["#ddd0f0", "#b3a3cc", "#eee7f8", "#6b3fa0", "#2d1650"], cp: ["#6b3fa0", "#9467c9", "#c0a2e6", "#4a52b3", "#a04fa6", "#d9c9f0"] },
     { id: "mawar", n: "Mawar", dark: 0, bg: "#fffcfd", sf: "#ffffff", hd: "#f6dce8", mu: "#7a6070",
       c: ["#f3d0df", "#cfa0b6", "#f9e6ee", "#b02a63", "#5a0f31"], cp: ["#b02a63", "#d9568a", "#f08fb5", "#8c2f8a", "#c24fb0", "#f3c6dc"] },
+    { id: "midnight", n: "Midnight", dark: 1, bg: "#0b1220", sf: "#111a2e", hd: "#0d1526", mu: "#8b9bb4",
+      c: ["#1f2b45", "#33466b", "#16213a", "#4f8ff7", "#e6edf7"], cp: ["#4f8ff7", "#22d3ee", "#34d399", "#a78bfa", "#38bdf8", "#818cf8"] },
     { id: "gelap", n: "Gelap", dark: 1, bg: "#16181b", sf: "#1f2328", hd: "#1b1e22", mu: "#9aa3ad",
       c: ["#343a42", "#4a525c", "#242830", "#6fb9d8", "#e4e7ea"], cp: null },
     { id: "gelap-laut", n: "Gelap Laut", dark: 1, bg: "#0f1620", sf: "#162030", hd: "#121c2a", mu: "#8fa3b8",
@@ -37,6 +41,7 @@
     try { v = localStorage.getItem(K); } catch (e) { /* storage diblokir */ }
     if (v === "dark") v = "gelap"; // nilai lama
     for (var i = 0; i < T.length; i++) if (T[i].id === v) return T[i];
+    for (var j = 0; j < T.length; j++) if (T[j].id === "midnight") return T[j]; // belum memilih: Midnight
     return T[0];
   }
 

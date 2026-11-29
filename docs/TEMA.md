@@ -4,7 +4,9 @@ Dipasang oleh `bash scripts/ui-admin-menu.sh --theme` (atau `--all`). Pemilih te
 
 | Terang | Gelap |
 |---|---|
-| Terang (bawaan), Laut, Hutan, Senja, Mawar | Gelap, Gelap Laut, Gelap Hutan, Gelap Senja |
+| Terang, Cerah, Laut, Hutan, Senja, Mawar | **Midnight (bawaan)**, Gelap, Gelap Laut, Gelap Hutan, Gelap Senja |
+
+Total 11 tema. **Midnight** (biru-navy) dan **Cerah** (putih bersih) dirancang untuk tata letak sidebar baru ([MODERN-UI.md](MODERN-UI.md)); browser yang belum pernah memilih tema langsung memakai Midnight. Tema lama tetap tersedia dan ikut tata letak baru.
 
 ## Cara kerja
 
@@ -24,4 +26,4 @@ Warna irisan diambil dari Config (`ui.overview.charts.*.color`). Di tema berwarn
 
 ## Menambah tema
 
-Edit array `T` di `scripts/lib/theme-runtime.js`: `id`, `n` (nama), `dark`, `bg`, `sf` (permukaan), `hd` (header), `mu` (teks redup), `c` (`--color1..5`), `cp` (palet grafik atau `null`). Lalu pasang ulang: `bash scripts/ui-admin-menu.sh --all`.
+Edit array `T` di `scripts/lib/theme-runtime.js` (tema otomatis ikut tata letak modern, karena `modern-ui.js` hanya memakai token `--acs-*`): `id`, `n` (nama), `dark`, `bg`, `sf` (permukaan), `hd` (header), `mu` (teks redup), `c` (`--color1..5`), `cp` (palet grafik atau `null`). Lalu pasang ulang: `bash scripts/ui-admin-menu.sh --all`.

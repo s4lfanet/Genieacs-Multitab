@@ -85,7 +85,7 @@ const patches = [
    'var Xl=["presets","provisions","virtualParameters","files","config","users","permissions"' + pages.map((k) => "," + JSON.stringify(k)).join("") + "]"],
   // 2. item menu di sidebar
   ['(0,je.default)("nav#side-menu",(0,je.default)("ul",n))',
-   items.join("") + '(0,je.default)("nav#side-menu",(0,je.default)("ul",n))'],
+   'window.acsK=n.length,' + items.join("") + '(window.acsOrder&&(n=window.acsOrder(n,window.acsK,je.default))),(0,je.default)("nav#side-menu",(0,je.default)("ul",n))'],
   // 3. rute #!/admin/<key>
   ['"/admin/permissions":nt("permissions",ri)', routes.join("") + '"/admin/permissions":nt("permissions",ri)']
 ];
@@ -98,7 +98,19 @@ if (withTheme) {
     ['{style:`background-color: ${G(g.color,null)} !important;`}',
      '{style:`background-color: ${window.acsChartColor?window.acsChartColor(G(g.color,null),Object.values(t).indexOf(g)):G(g.color,null)} !important;`}'],
     ['p("path",{d:m,fill:G(g.color,null)})',
-     'p("path",{d:m,fill:window.acsChartColor?window.acsChartColor(G(g.color,null),Object.values(t).indexOf(g)):G(g.color,null)})']
+     'p("path",{d:m,fill:window.acsChartColor?window.acsChartColor(G(g.color,null),Object.values(t).indexOf(g)):G(g.color,null)})'],
+    // --- tampilan modern (modern-ui.js): struktur legend pie diberi elemen .lbl/.pct + variabel --p/--c, total di atribut data-total
+    ['p(".legend-line",[p("span.color"',
+     'p(".legend-line",{style:"--p:"+(u*100).toFixed(2)+"%;--c:"+(window.acsChartColor?window.acsChartColor(G(g.color,null),Object.values(t).indexOf(g)):G(g.color,null))},[p("span.color"'],
+    ['`${G(g.label,null)}: `,p("a"', 'p("span.lbl",{title:G(g.label,null)},G(g.label,null)),p("a"'],
+    ['` (${(u*100).toFixed(2)}%)`])', 'p("span.pct",(u*100).toFixed(1)+"%")])'],
+    ['p("div",{class:"pie-chart"},[', 'p("div",{class:"pie-chart","data-total":n},['],
+    // bar judul + pemilih gaya grafik di Overview, kartu statistik di daftar perangkat
+    ['document.title="Overview - GenieACS";let t=[];', 'document.title="Overview - GenieACS";let t=[];window.acsOvBar&&t.push(window.acsOvBar(p));'],
+    ['p("h1","Listing devices"),p(Qe,c)', 'p("h1","Listing devices"),window.acsDevKpi?window.acsDevKpi(p,Re):null,p(Qe,c)'],
+    // sidebar (menu Administrasi + menu tambahan) juga di halaman Overview/Devices/Faults pada tata letak modern
+    ['if(Xl.includes(e.attrs.page)){n="admin";let s={};s.page=e.attrs.page,t=(0,lt.default)(jo,s)}',
+     'if(Xl.includes(e.attrs.page)){n="admin";let s={};s.page=e.attrs.page,t=(0,lt.default)(jo,s)}else if(window.acsAllMenu&&window.acsAllMenu()){let s={};s.page=e.attrs.page,t=(0,lt.default)(jo,s)}']
   );
 }
 for (const [a, b] of patches) {
@@ -106,6 +118,8 @@ for (const [a, b] of patches) {
   if (n !== 1) { console.error("titik sisip ditemukan " + n + "x (harus 1): " + a.slice(0, 70) + "... -- versi GenieACS tidak didukung"); process.exit(3); }
   s = s.replace(a, () => b);
 }
-const THEME = withTheme ? fs.readFileSync(path.join(__dirname, "theme-runtime.js"), "utf8").replace(/\r/g, "") + "\n" : "";
+const rd = (f) => fs.readFileSync(path.join(__dirname, f), "utf8").replace(/\r/g, "") + "\n";
+// theme-runtime.js (tema + token warna) lalu modern-ui.js (tata letak sidebar, dashboard, kartu) -- keduanya berjalan di browser
+const THEME = withTheme ? rd("theme-runtime.js") + rd("modern-ui.js") : "";
 fs.writeFileSync(out, MARK + "\n" + THEME + s);
 console.log("patch OK (bot:" + (port || "-") + " peta:" + (withMap ? "ya" : "-") + " botpage:" + (withBotPage ? "ya" : "-") + " tema:" + (withTheme ? "ya" : "-") + " wa:" + (withWaPage ? "ya" : "-") + " bridge:" + (withBridge ? "ya" : "-") + " update:" + (withUpdate ? "ya" : "-") + " status:" + (withStatus ? "ya" : "-") + " voice:" + (withVoice ? "ya" : "-") + " portal:" + (withPortal ? "ya" : "-") + " nbi:" + (withNbi ? "ya" : "-") + ")");
