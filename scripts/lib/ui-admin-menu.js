@@ -106,7 +106,7 @@ if (withTheme) {
     ['` (${(u*100).toFixed(2)}%)`])', 'p("span.pct",(u*100).toFixed(1)+"%")])'],
     ['p("div",{class:"pie-chart"},[', 'p("div",{class:"pie-chart","data-total":n},['],
     // bar judul + pemilih gaya grafik di Overview, kartu statistik di daftar perangkat
-    ['document.title="Overview - GenieACS";let t=[];', 'document.title="Overview - GenieACS";let t=[];window.acsOvBar&&t.push(window.acsOvBar(p));'],
+    ['document.title="Overview - GenieACS";let t=[];', 'document.title="Overview - GenieACS";let t=[];window.acsOvBar&&t.push(window.acsOvBar(p,Re));'],
     ['p("h1","Listing devices"),p(Qe,c)', 'p("h1","Listing devices"),window.acsDevKpi?window.acsDevKpi(p,Re):null,p(Qe,c)'],
     // sidebar (menu Administrasi + menu tambahan) juga di halaman Overview/Devices/Faults pada tata letak modern
     ['if(Xl.includes(e.attrs.page)){n="admin";let s={};s.page=e.attrs.page,t=(0,lt.default)(jo,s)}',

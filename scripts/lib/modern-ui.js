@@ -147,18 +147,19 @@
 
   // --- halaman Overview: kartu grafik
   r("#content.page-overview>h1", "margin:24px 0 12px;color:var(--acs-muted);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-align:left");
-  r(".overview-chart-group", "display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;justify-content:stretch;margin-bottom:6px");
-  r(".overview-chart", "min-width:0;padding:16px 18px 18px;background:var(--acs-surface);border:1px solid var(--acs-border);border-radius:14px;box-shadow:var(--shadow)");
+  r(".overview-chart-group", "display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;justify-content:stretch;margin-bottom:6px");
+  r(".overview-chart", "display:flex;flex-direction:column;min-width:0;padding:16px 18px 18px;background:var(--acs-surface);border:1px solid var(--acs-border);border-radius:14px;box-shadow:var(--shadow)");
   r(".overview-chart>h2", "margin:0 0 14px;color:var(--acs-muted);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-align:left");
-  r(".pie-chart", "position:relative;display:flex;align-items:center;gap:16px;margin:0;text-align:left");
-  r(".pie-chart>svg", "flex:none;width:118px;height:118px;-webkit-mask:radial-gradient(circle closest-side,transparent 0 61%,#000 62%);mask:radial-gradient(circle closest-side,transparent 0 61%,#000 62%)");
+  r(".pie-chart", "--dn:128px;position:relative;display:flex;flex:1;align-items:center;gap:18px;margin:0;text-align:left");
+  r(".pie-chart>svg", "flex:none;width:var(--dn);height:var(--dn);-webkit-mask:radial-gradient(circle closest-side,transparent 0 61%,#000 62%);mask:radial-gradient(circle closest-side,transparent 0 61%,#000 62%)");
   r(".pie-chart>svg>path", "stroke:var(--acs-surface);stroke-width:2.5px");
-  r(".pie-chart::before", "content:attr(data-total);position:absolute;left:0;top:50%;width:118px;transform:translateY(-62%);text-align:center;color:var(--acs-text);font:800 21px/1 Inter,system-ui,sans-serif;pointer-events:none");
-  r(".pie-chart::after", "content:'TOTAL';position:absolute;left:0;top:50%;width:118px;transform:translateY(11px);text-align:center;color:var(--acs-muted);font:700 9px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;pointer-events:none");
+  r(".pie-chart::before", "content:attr(data-total);position:absolute;left:0;top:50%;width:var(--dn);transform:translateY(-62%);text-align:center;color:var(--acs-text);font:800 calc(var(--dn)*.18)/1 Inter,system-ui,sans-serif;pointer-events:none");
+  r(".pie-chart::after", "content:'TOTAL';position:absolute;left:0;top:50%;width:var(--dn);transform:translateY(calc(var(--dn)*.09));text-align:center;color:var(--acs-muted);font:700 9px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;pointer-events:none");
   r(".pie-chart>.legend", "flex:1;min-width:0;margin:0;display:flex;flex-direction:column;gap:7px;text-align:left");
   r(".legend-line", "display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;align-items:center;gap:7px;font-size:12.5px");
   r(".legend-line>.color", "width:10px;height:10px;margin:0;border:0;border-radius:3px");
   r(".legend-line>.lbl", "overflow:hidden;color:var(--acs-muted);text-overflow:ellipsis;white-space:nowrap");
+  raw("html.acs-modern:not([data-acs-ov=bar]):not([data-acs-ov=kpi]) .legend-line>.lbl{white-space:normal;overflow-wrap:anywhere;line-height:1.25}");
   r(".legend-line>a,.legend-line>a:visited", "padding:0 3px;border-radius:4px;color:var(--acs-text);font-weight:700;text-decoration:none");
   r(".legend-line>a:hover", "background:var(--acs-accent);color:var(--acs-on-accent);text-decoration:none");
   r(".legend-line>.pct", "min-width:40px;color:var(--acs-muted);font-size:11px;text-align:right");
@@ -180,7 +181,7 @@
   raw("html.acs-modern[data-acs-ov=kpi] .legend-total{grid-column:1/-1}");
 
   // --- bar judul Overview (acsOvBar)
-  r(".acs-ovbar", "display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin:0 0 6px;padding:16px 20px;background:var(--acs-surface);border:1px solid var(--acs-border);border-radius:14px;box-shadow:var(--shadow)");
+  r(".acs-ovbar", "display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 14px;padding:14px 18px;background:var(--acs-surface);border:1px solid var(--acs-border);border-radius:14px;box-shadow:var(--shadow)");
   r(".acs-ovbar b", "display:block;color:var(--acs-text);font-size:15px");
   r(".acs-ovbar small", "display:block;margin-top:2px;color:var(--acs-muted);font-size:12px");
   r(".acs-seg", "display:inline-flex;gap:3px;padding:3px;background:var(--acs-soft);border:1px solid var(--acs-border);border-radius:11px");
@@ -193,6 +194,7 @@
   r(".acs-kpi", "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:var(--acs-surface);border:1px solid var(--acs-border);border-left:3px solid var(--k);border-radius:12px;box-shadow:var(--shadow)");
   r(".acs-kpi>div>small", "display:block;color:var(--acs-muted);font:700 10px/1.2 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase");
   r(".acs-kpi>div>b", "display:block;margin-top:5px;color:var(--acs-text);font-size:26px;line-height:1;font-weight:800");
+  r(".acs-kpi>div>em", "display:block;margin-top:5px;color:var(--acs-muted);font-size:11px;font-style:normal;font-weight:600");
   r(".acs-kpi>i", "flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--k) 16%,transparent)");
   r(".acs-kpi>i::after", "content:'';width:11px;height:11px;border-radius:50%;background:var(--k);box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 30%,transparent)");
 
@@ -238,9 +240,31 @@
     M + "#content{height:auto;overflow:visible;padding:16px 14px 40px}" +
     M + "body{display:flex;flex-direction:column}" +
     M + ".overview-chart-group{grid-template-columns:1fr}" +
-    M + ".pie-chart{flex-wrap:wrap;justify-content:center}" +
+    M + "#header>nav,html.acs-modern #side-menu{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent)}" +
     M + "table.table{display:block;overflow-x:auto;max-width:100%}" +
     "}");
+
+  // ponsel: donat lebih kecil, label boleh turun baris (tidak terpotong), persen disembunyikan (ada di mode Progress Bar / Kartu KPI)
+  var D = "html.acs-modern:not([data-acs-ov=bar]):not([data-acs-ov=kpi]) ";
+  raw("@media (max-width:600px){" +
+    M + "#content{padding:12px 12px 36px}" +
+    M + ".acs-ovbar{padding:12px 14px}" +
+    M + ".acs-seg{width:100%}" +
+    M + ".acs-seg>button{flex:1;padding:7px 4px}" +
+    M + ".acs-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}" +
+    M + ".acs-kpi{padding:11px 12px}" +
+    M + ".acs-kpi>div>b{font-size:23px}" +
+    M + ".acs-kpi>i{display:none}" +
+    M + ".overview-chart-group{gap:12px}" +
+    M + ".overview-chart{padding:14px}" +
+    M + ".overview-chart>h2{margin-bottom:10px}" +
+    D + ".pie-chart{--dn:96px;gap:12px}" +
+    D + ".legend{gap:6px}" +
+    D + ".legend-line{grid-template-columns:10px minmax(0,1fr) auto;font-size:12px}" +
+    D + ".legend-line>.lbl{white-space:normal;overflow-wrap:anywhere;line-height:1.25}" +
+    D + ".legend-line>.pct{display:none}" +
+    "}");
+  raw("@media (min-width:1500px){" + M + ".pie-chart{--dn:140px}" + "}");
 
   raw("html:not(.acs-modern) .legend-line>.lbl::after{content:': '}html:not(.acs-modern) .legend-line>.pct::before{content:' ('}html:not(.acs-modern) .legend-line>.pct::after{content:')'}");
 
@@ -267,14 +291,15 @@
     if (window.acsRedraw) window.acsRedraw();
   }
   // dipanggil dari patch di halaman Overview; `m` = fungsi Mithril milik bundle
-  window.acsOvBar = function (m) {
+  window.acsOvBar = function (m, count) {
     if (lay() !== "modern") return null;
     var cur = ovMode();
     function b(k, t) { return m("button", { type: "button", class: cur === k ? "on" : "", onclick: function () { setOv(k); } }, t); }
-    return m(".acs-ovbar", [
+    var bar = m(".acs-ovbar", [
       m("div", [m("b", "Ringkasan Jaringan & Perangkat"), m("small", "Pilih gaya tampilan grafik sesuai kenyamanan Anda")]),
       m(".acs-seg", [b("donat", "Donat"), b("bar", "Progress Bar"), b("kpi", "Kartu KPI")])
     ]);
+    return [bar, count ? kpiRow(m, count) : null];
   };
 
   // ---------- Devices: kartu statistik (Total / Online / Offline / Kritis) ----------
@@ -282,22 +307,25 @@
   var ON = [">", ["PARAM", "Events.Inform"], ["-", ["FUNC", "NOW"], 360000]];
   function rx(p) { return ["LIKE", ["PARAM", "VirtualParameters.RXPower"], p]; }
   var CRIT = ["OR", ["OR", rx("-27%"), rx("-28%")], ["OR", ["OR", rx("-29%"), rx("-3%")], rx("-4%")]];
-  // dipanggil dari patch di halaman Devices; `count` = fungsi hitung milik bundle (store.count)
-  window.acsDevKpi = function (m, count) {
-    if (lay() !== "modern") return null;
+  // dipanggil dari patch di halaman Overview dan Devices; `count` = fungsi hitung milik bundle (store.count)
+  function kpiRow(m, count) {
     var tot, on, cr;
     try { tot = count("devices", true); on = count("devices", ON); cr = count("devices", CRIT); } catch (e) { return null; }
     var t = tot && tot.value, o = on && on.value, c = cr && cr.value;
-    function card(lbl, v, col) {
-      return m(".acs-kpi", { style: "--k:" + col }, [m("div", [m("small", lbl), m("b", v == null || isNaN(v) ? "…" : String(v))]), m("i")]);
+    var ok = function (v) { return v != null && !isNaN(v); };
+    var off = ok(t) && ok(o) ? Math.max(0, t - o) : null;
+    function pc(v) { return ok(t) && ok(v) && t > 0 ? (v * 100 / t).toFixed(1) + "%" : ""; }
+    function card(lbl, v, col, sub) {
+      return m(".acs-kpi", { style: "--k:" + col }, [m("div", [m("small", lbl), m("b", ok(v) ? String(v) : "…"), sub ? m("em", sub) : null]), m("i")]);
     }
     return m(".acs-kpis", [
-      card("Total ONU", t, "var(--acs-accent)"),
-      card("Online", o, "var(--acs-ok)"),
-      card("Offline", t != null && o != null ? Math.max(0, t - o) : null, "var(--acs-muted)"),
-      card("Kritis", c, "var(--acs-bad)")
+      card("Total ONU", t, "var(--acs-accent)", "semua perangkat"),
+      card("Online", o, "var(--acs-ok)", pc(o)),
+      card("Offline", off, "var(--acs-warn)", pc(off)),
+      card("Kritis", c, "var(--acs-bad)", pc(c))
     ]);
-  };
+  }
+  window.acsDevKpi = function (m, count) { return lay() === "modern" ? kpiRow(m, count) : null; };
 
   // ---------- panel tema: pilihan tata letak ----------
   function syncPanel() {
