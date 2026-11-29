@@ -21,6 +21,7 @@ Semuanya dipasang lewat **data MongoDB** (Config, Virtual Parameters, Provisions
 | **LAN Config** | IP LAN, DHCP server (start/end/DNS/gateway/lease), status port LAN. Semua bisa diedit. |
 | **Admin Web + ACS** | User/password web ONT (user & superadmin), URL ACS, user/pass ACS, connection request, interval inform, dengan tombol Summon. |
 | **32 Virtual Parameter** | RX power/redaman, suhu, mode PON, uptime, PPPoE (user/IP/password), SSID aktif + jumlah client, user/superadmin web ONT lintas merk (termasuk Nokia/ALCL). |
+| **Tampilan modern** | Menu di **sidebar kiri** (Monitoring / Administrasi / Bot / Pelanggan / Jaringan / Sistem) menggantikan tab atas bawaan GenieACS, dashboard Overview dengan 3 gaya grafik, kartu **Total / Online / Offline / Kritis** dan badge status di daftar perangkat, responsif untuk HP. Bisa dikembalikan ke klasik dari panel tema. Lihat [docs/MODERN-UI.md](docs/MODERN-UI.md). |
 | **Branding** | Ganti logo dari **Admin → Files**, judul/subtitle/warna header dari **Admin → Config** (`branding.*`). |
 | **Bot Telegram** (opsional) | Cek ONT, cari pelanggan, ONT offline, redaman buruk, fault, ganti SSID/password WiFi, refresh, reboot (dengan konfirmasi), alert fault, dan asisten AI yang hanya membaca. |
 | **Bot WhatsApp** (opsional) | Perintah sama persis dengan bot Telegram (lewat Baileys/scan QR — baca risikonya di [docs/WHATSAPP-BOT.md](docs/WHATSAPP-BOT.md) sebelum pasang). |
@@ -59,7 +60,8 @@ Panduan lengkap ada di **[docs/INSTALL.md](docs/INSTALL.md)**.
 | [docs/BRIDGE-ZTE.md](docs/BRIDGE-ZTE.md) | Bridge ZTE F679D/F670L (WAN bridge + LAN-bind) dari sidebar Admin lewat TR-069, karena web admin ONT-nya tidak punya menu bridge |
 | [docs/ANDROID-APP.md](docs/ANDROID-APP.md) | Aplikasi Android `Genieacs.apk` (Alijaya): kecocokan dengan Multitab, `scripts/app-compat.sh` (VP WlanSSID/MacAddress/TXPower), sinkron Peta lewat tag, dan **peringatan: NBI 7557 membocorkan hash akun UI** |
 | [docs/CLOUDFLARE-TUNNEL.md](docs/CLOUDFLARE-TUNNEL.md) | Akses publik lewat Cloudflare Tunnel: subdomain untuk UI dan subdomain terpisah untuk API (proxy NBI berpassword), tanpa membuka port di router |
-| [docs/TEMA.md](docs/TEMA.md) | 9 tema tampilan (terang & gelap), cara kerja, dan cara menambah tema |
+| [docs/MODERN-UI.md](docs/MODERN-UI.md) | Tampilan modern: sidebar kiri bergrup, dashboard Overview (donat / progress bar / kartu KPI), kartu statistik & badge di daftar perangkat, layar HP, dan cara kembali ke klasik |
+| [docs/TEMA.md](docs/TEMA.md) | 11 tema tampilan (terang & gelap), cara kerja, dan cara menambah tema |
 | [docs/UPDATE.md](docs/UPDATE.md) | Update dari sidebar Admin (periksa, pasang, rollback tanpa SSH) dan halaman Status layanan UI/CWMP/NBI/FS (layanan updater + model keamanan) |
 | [scripts/diagnose.sh](scripts/diagnose.sh) | Audit baca-saja server: layanan, file tampilan, connection request, preset berbahaya (jalankan lalu kirim hasilnya bila ada masalah) |
 | [docs/TELEGRAM-BOT.md](docs/TELEGRAM-BOT.md) | Bot Telegram, perintah, asisten AI (multi-provider), dan **Pengaturan Bot** di sidebar Admin (token, redaman maks, batas online, dll tanpa SSH) |
@@ -87,6 +89,8 @@ scripts/setup-bot.sh             pasang bot Telegram sebagai service systemd
 scripts/setup-wa-bot.sh          pasang bot WhatsApp opsional (Node 20 terpisah + npm, lihat docs/WHATSAPP-BOT.md)
 scripts/wa-ui-link.sh            tombol "📱 Bot WA" di bar tab GenieACS -> halaman scan QR di browser
 scripts/ui-admin-menu.sh         menu "🤖 Bot" di sidebar Admin (patch 1 file tampilan GenieACS 1.2.13, ada --remove)
+scripts/lib/theme-runtime.js     11 tema (token warna) -- jalan di browser, disisipkan ke bundle
+scripts/lib/modern-ui.js         tata letak sidebar, dashboard, kartu & badge (tampilan modern) -- jalan di browser
 branding/branding.js             script sinkron branding
 bot/core.js                      logic inti bot (perintah, AI), dipakai bot.js & wa.js
 bot/bot.js                       bot Telegram (Node 12+, tanpa npm)
