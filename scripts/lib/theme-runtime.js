@@ -12,29 +12,29 @@
   // c = [--color1 (border/tab), --color2, --color3 (latar kontrol & sidebar), --color4 (aksen), --color5 (teks)]
   // bg = latar halaman, sf = permukaan (laci/popup), hd = latar header, mu = teks redup, cp = palet grafik (pie)
   var T = [
-    { id: "terang", n: "Terang", dark: 0, bg: "#ffffff", sf: "#ffffff", hd: "#f2eddf", mu: "#666666",
-      c: ["#ebe0bf", "#b9b098", "#f2ebd5", "#046380", "#002f2f"], cp: ["#046380", "#1f93ad", "#3f9a6b", "#7b5ea7", "#5879a8", "#8cc3d1"] },
-    { id: "cerah", n: "Cerah", dark: 0, bg: "#f4f6fb", sf: "#ffffff", hd: "#ffffff", mu: "#64748b",
-      c: ["#e2e8f0", "#94a3b8", "#f1f5f9", "#2563eb", "#0f172a"], cp: ["#2563eb", "#0ea5e9", "#10b981", "#8b5cf6", "#06b6d4", "#6366f1"] },
-    { id: "laut", n: "Laut", dark: 0, bg: "#fbfdff", sf: "#ffffff", hd: "#dbeaf6", mu: "#5b6b7b",
-      c: ["#cfe3f3", "#9db8cf", "#e6f0f8", "#0b5fa5", "#08305a"], cp: ["#0b5fa5", "#2b8fd9", "#6cb6ee", "#00a3a3", "#5b6fd6", "#9fc8ea"] },
-    { id: "hutan", n: "Hutan", dark: 0, bg: "#fcfefb", sf: "#ffffff", hd: "#dcefd6", mu: "#5a6b5c",
-      c: ["#cfe6c8", "#9fb89a", "#e7f2e3", "#1f7a3d", "#0d3b1c"], cp: ["#1f7a3d", "#4cae5f", "#8ed08b", "#0f8a7a", "#7bb33a", "#b9dd9a"] },
-    { id: "senja", n: "Senja", dark: 0, bg: "#fdfcff", sf: "#ffffff", hd: "#e6dcf4", mu: "#6a6078",
-      c: ["#ddd0f0", "#b3a3cc", "#eee7f8", "#6b3fa0", "#2d1650"], cp: ["#6b3fa0", "#9467c9", "#c0a2e6", "#4a52b3", "#a04fa6", "#d9c9f0"] },
-    { id: "mawar", n: "Mawar", dark: 0, bg: "#fffcfd", sf: "#ffffff", hd: "#f6dce8", mu: "#7a6070",
-      c: ["#f3d0df", "#cfa0b6", "#f9e6ee", "#b02a63", "#5a0f31"], cp: ["#b02a63", "#d9568a", "#f08fb5", "#8c2f8a", "#c24fb0", "#f3c6dc"] },
-    { id: "midnight", n: "Midnight", dark: 1, bg: "#0b1220", sf: "#111a2e", hd: "#0d1526", mu: "#8b9bb4",
-      c: ["#1f2b45", "#33466b", "#16213a", "#4f8ff7", "#e6edf7"], cp: ["#4f8ff7", "#22d3ee", "#34d399", "#a78bfa", "#38bdf8", "#818cf8"] },
-    { id: "gelap", n: "Gelap", dark: 1, bg: "#16181b", sf: "#1f2328", hd: "#1b1e22", mu: "#9aa3ad",
-      c: ["#343a42", "#4a525c", "#242830", "#6fb9d8", "#e4e7ea"], cp: ["#6fb9d8", "#4aa3c6", "#6fcf97", "#a78bfa", "#8aa4e8", "#5fd0c8"] },
-    { id: "gelap-laut", n: "Gelap Laut", dark: 1, bg: "#0f1620", sf: "#162030", hd: "#121c2a", mu: "#8fa3b8",
-      c: ["#27364a", "#3b4f68", "#1a2535", "#6cb6ee", "#e3ebf5"], cp: ["#6cb6ee", "#4a9fe0", "#2b7fc4", "#5fd0d0", "#8a9cf0", "#a7cdf0"] },
-    { id: "gelap-hutan", n: "Gelap Hutan", dark: 1, bg: "#101612", sf: "#18221b", hd: "#131b15", mu: "#93a897",
-      c: ["#2a3a2d", "#3f5643", "#1b251d", "#7fd18a", "#e5efe6"], cp: ["#7fd18a", "#4cae5f", "#2f8f47", "#5fd0b8", "#a6d65f", "#b9dd9a"] },
-    { id: "gelap-senja", n: "Gelap Senja", dark: 1, bg: "#14111b", sf: "#1d1927", hd: "#181421", mu: "#a198b3",
-      c: ["#342c45", "#4d4262", "#221d2d", "#b79af0", "#ebe6f5"], cp: ["#b79af0", "#9467c9", "#7a4cb4", "#8a9cf0", "#d086cc", "#d9c9f0"] }
-  ];
+    { id: "terang", n: "Terang", dark: 0, bg: "#faf7ee", sf: "#ffffff", hd: "#f2eddf", mu: "#666666",
+      c: ["#ebe0bf", "#b9b098", "#f2ebd5", "#046380", "#002f2f"], cp: ["#046380", "#1d8a6f", "#6a4fa3", "#2e75b6", "#0f8b8d", "#8a5a9e"] },
+    { id: "cerah", n: "Cerah", dark: 0, bg: "#f1f4fa", sf: "#ffffff", hd: "#ffffff", mu: "#5b6b80",
+      c: ["#e2e8f0", "#94a3b8", "#f1f5f9", "#2563eb", "#0f172a"], cp: ["#2563eb", "#0891b2", "#059669", "#7c3aed", "#4f46e5", "#0369a1"] },
+    { id: "laut", n: "Laut", dark: 0, bg: "#f1f7fb", sf: "#ffffff", hd: "#dbeaf6", mu: "#5b6b7b",
+      c: ["#cfe3f3", "#9db8cf", "#e6f0f8", "#0b5fa5", "#08305a"], cp: ["#0b5fa5", "#0891b2", "#4f46e5", "#0d9488", "#1d4ed8", "#7c3aed"] },
+    { id: "hutan", n: "Hutan", dark: 0, bg: "#f2f8f0", sf: "#ffffff", hd: "#dcefd6", mu: "#5a6b5c",
+      c: ["#cfe6c8", "#9fb89a", "#e7f2e3", "#1f7a3d", "#0d3b1c"], cp: ["#1f7a3d", "#0f8a7a", "#5a8f1f", "#2c6fa8", "#6b5aa8", "#3d8f5f"] },
+    { id: "senja", n: "Senja", dark: 0, bg: "#f6f3fb", sf: "#ffffff", hd: "#e6dcf4", mu: "#6a6078",
+      c: ["#ddd0f0", "#b3a3cc", "#eee7f8", "#6b3fa0", "#2d1650"], cp: ["#6b3fa0", "#4a52b3", "#a04fa6", "#2e7fb8", "#8a5fc9", "#5b3fa0"] },
+    { id: "mawar", n: "Mawar", dark: 0, bg: "#fcf3f7", sf: "#ffffff", hd: "#f6dce8", mu: "#7a6070",
+      c: ["#f3d0df", "#cfa0b6", "#f9e6ee", "#b02a63", "#5a0f31"], cp: ["#b02a63", "#8c2f8a", "#c24fa0", "#d9468a", "#7a3fa0", "#a8325a"] },
+    { id: "midnight", n: "Midnight", dark: 1, bg: "#080d19", sf: "#111b30", hd: "#0b1424", mu: "#93a4be",
+      c: ["#26365a", "#3a4f7a", "#18253f", "#5b9bff", "#e8eefa"], cp: ["#4f8ff7", "#22d3ee", "#34d399", "#a78bfa", "#38bdf8", "#818cf8"] },
+    { id: "gelap", n: "Gelap", dark: 1, bg: "#101214", sf: "#1c2025", hd: "#15181b", mu: "#a0a9b3",
+      c: ["#363d46", "#4d565f", "#252a31", "#6fb9d8", "#e6e9ec"], cp: ["#6fb9d8", "#4aa3c6", "#6fcf97", "#a78bfa", "#8aa4e8", "#5fd0c8"] },
+    { id: "gelap-laut", n: "Gelap Laut", dark: 1, bg: "#0a121c", sf: "#142030", hd: "#0e1826", mu: "#93a8bf",
+      c: ["#2a3b52", "#3f566f", "#1b2a3d", "#6cb6ee", "#e6eef7"], cp: ["#6cb6ee", "#4a9fe0", "#2c82c8", "#5fd0d0", "#8a9cf0", "#a7cdf0"] },
+    { id: "gelap-hutan", n: "Gelap Hutan", dark: 1, bg: "#0b110d", sf: "#16211a", hd: "#0f1711", mu: "#98ad9c",
+      c: ["#2b3d2f", "#41594a", "#1c2a1f", "#7fd18a", "#e7f1e8"], cp: ["#7fd18a", "#4cae5f", "#2f8f47", "#5fd0b8", "#a6d65f", "#b9dd9a"] },
+    { id: "gelap-senja", n: "Gelap Senja", dark: 1, bg: "#0f0c16", sf: "#1a1626", hd: "#130f1c", mu: "#a79fba",
+      c: ["#372f4a", "#51456a", "#241e32", "#b79af0", "#eee9f7"], cp: ["#b79af0", "#9467c9", "#8f69c0", "#8a9cf0", "#d086cc", "#d9c9f0"] }
+  ];;;
 
   function cur() {
     var v = null;
