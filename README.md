@@ -75,6 +75,7 @@ Panduan lengkap ada di **[docs/INSTALL.md](docs/INSTALL.md)**.
 | [docs/PROVISIONS-VP.md](docs/PROVISIONS-VP.md) | Daftar Virtual Parameter & provision, preset opsional, catatan per merk |
 | [docs/BRANDING.md](docs/BRANDING.md) | Ganti logo, judul, warna header |
 | [docs/MAP.md](docs/MAP.md) | Peta pelanggan & ODP di sidebar Admin (opsional, tanpa service/port tambahan) |
+| [docs/UPLINK-HUAWEI.md](docs/UPLINK-HUAWEI.md) | Ubah mode port uplink ONT Huawei (GPON/EPON/Auto) secara massal + reboot manual dari sidebar Admin |
 | [docs/BRIDGE-ZTE.md](docs/BRIDGE-ZTE.md) | Bridge ZTE F679D/F670L (WAN bridge + LAN-bind) dari sidebar Admin lewat TR-069, karena web admin ONT-nya tidak punya menu bridge |
 | [docs/ANDROID-APP.md](docs/ANDROID-APP.md) | Aplikasi Android `Genieacs.apk` (Alijaya): kecocokan dengan Multitab, `scripts/app-compat.sh` (VP WlanSSID/MacAddress/TXPower), sinkron Peta lewat tag, dan **peringatan: NBI 7557 membocorkan hash akun UI** |
 | [docs/CLOUDFLARE-TUNNEL.md](docs/CLOUDFLARE-TUNNEL.md) | Akses publik lewat Cloudflare Tunnel: subdomain untuk UI dan subdomain terpisah untuk API (proxy NBI berpassword), tanpa membuka port di router |

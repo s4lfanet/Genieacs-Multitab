@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="acs-page" content="uplink">
+<title>Port Uplink Huawei</title>
+<style>
+:root{--bg:#fff;--surface:#fff;--fg:#002f2f;--mut:#667078;--bd:#ebe0bf;--pri:#046380;--soft:#f2ebd5;--on:#fff;--ok:#16803c;--bad:#c62828;--warn:#b45309}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg);padding:18px 22px 40px}
+h1{font-size:20px;margin:0 0 2px}.sub{color:var(--mut);margin:0 0 14px;max-width:780px}
+.card{background:var(--surface);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+input[type=text],select{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--bd);border-radius:10px;padding:8px 11px;min-width:0}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--pri);margin:0}
+button{font:inherit;font-weight:600;border:1px solid var(--bd);background:var(--surface);color:var(--fg);border-radius:10px;padding:8px 14px;cursor:pointer}
+button.pri{background:var(--pri);border-color:var(--pri);color:var(--on)}
+button.bad{color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.m{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:var(--soft)}
+.chip{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--soft);color:var(--mut)}
+.chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}
+.msg{border-radius:10px;padding:10px 14px;margin:0 0 12px;background:var(--soft)}
+.msg.er{border:1px solid var(--bad);color:var(--bad)}.msg.ok{border:1px solid var(--ok);color:var(--ok)}
+@media (max-width:700px){
+  body{padding:12px 10px 90px}
+  .row>input[type=text],.row>select{flex:1 1 100%}
+  .row>button{flex:1 1 45%;min-height:42px}
+  table,tbody,tr,td{display:block}thead{display:none}
+  tbody tr{position:relative;border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;padding:6px 10px 6px 40px}
+  td{display:flex;justify-content:space-between;gap:10px;border:0;padding:2px 0;text-align:right;overflow-wrap:anywhere}
+  td::before{content:attr(data-label);color:var(--mut);font-size:12px;text-align:left}
+  td.pick{position:absolute;left:12px;top:10px;padding:0}td.pick::before,td:empty{display:none}
+}
+</style>
+</head>
+<body>
+<h1>Port Uplink Huawei</h1>
+<p class="sub">Ubah mode uplink (<code>X_HW_UpPortMode</code>) banyak ONT sekaligus. Mode baru berlaku setelah ONT di-reboot; reboot tidak otomatis, jalankan sendiri dengan tombol Reboot.</p>
+
+<div class="card">
+  <div class="row">
+    <input type="text" id="q" placeholder="Cari SN, username PPPoE, model, atau ID" style="flex:1;min-width:220px">
+    <select id="fmode"><option value="">Semua mode</option><option value="1">Mode GPON</option><option value="2">Mode EPON</option><option value="4">Mode Auto</option><option value="0">Belum terbaca</option></select>
+    <select id="flink"><option value="">Semua link</option><option>GPON</option><option>EPON</option></select>
+    <select id="fstate"><option value="">Semua status</option><option value="online">Hanya online</option><option value="reboot">Perlu reboot</option><option value="fail">Gagal</option></select>
+    <button id="load">Muat ulang daftar</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="row">
+    <button id="all">Pilih semua yang tampil</button>
+    <button id="none">Kosongkan pilihan</button>
+    <button id="needs">Pilih yang perlu reboot</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <select id="target"><option value="">Pilih mode tujuan…</option><option value="1">GPON (1)</option><option value="2">EPON (2)</option><option value="4">Auto (4)</option></select>
+    <button id="apply" class="pri">Ubah mode</button>
+    <button id="reboot" class="bad">Reboot</button>
+    <button id="stop" disabled>Hentikan</button>
+  </div>
+  <div class="m" id="count" style="margin-top:8px"></div>
+</div>
+
+<div id="msg"></div>
+<table><thead><tr><th></th><th>Pelanggan / SN</th><th>Model</th><th>Online</th><th>Link aktif</th><th>Mode</th><th>Hasil</th></tr></thead><tbody id="rows"></tbody></table>
+
+<script>
+"use strict";
+(function(){
+  var M={"--bg":"--acs-bg","--surface":"--acs-surface","--fg":"--acs-text","--mut":"--acs-muted","--bd":"--acs-border","--pri":"--acs-accent","--soft":"--acs-soft","--on":"--acs-on-accent","--ok":"--acs-ok","--bad":"--acs-bad","--warn":"--acs-warn"};
+  function ap(){var r=document.documentElement;try{var p=parent.document.documentElement,cs=parent.getComputedStyle(p);
+    Object.keys(M).forEach(function(k){var v=cs.getPropertyValue(M[k]).trim();if(v)r.style.setProperty(k,v)})}catch(e){}}
+  ap();try{new MutationObserver(ap).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+})();
+
+/*CORE*/
+// Logika tanpa DOM (diuji di tools/test-uplink.js).
+// api(method,path,body) -> Promise<{status,json,cr}>
+var PARAM="InternetGatewayDevice.DeviceInfo.X_HW_UpPortMode";
+var ACCESS="InternetGatewayDevice.WANDevice.1.WANCommonInterfaceConfig.WANAccessType";
+var MODES={1:"GPON",2:"EPON",4:"Auto"};
+var ONLINE_MS=10*60000;
+function val(d,k){var x=d[k];return x&&x.value&&x.value[0]!=null?x.value[0]:""}
+function toRow(d){
+  var a=String(val(d,ACCESS)).toUpperCase(),mode=parseInt(val(d,PARAM),10);
+  return {id:String(val(d,"DeviceID.ID")),sn:String(val(d,"DeviceID.SerialNumber")),model:String(val(d,"DeviceID.ProductClass")),
+    pppoe:String(val(d,"VirtualParameters.pppoeUsername")),mode:MODES[mode]?mode:0,
+    link:a.indexOf("GPON")>=0?"GPON":a.indexOf("EPON")>=0?"EPON":"",last:+new Date(val(d,"Events.Inform")||0)}
+}
+function isOnline(r,now){return now-r.last<ONLINE_MS}
+// Berisiko = mode tujuan tidak cocok dengan link yang sekarang aktif (atau link tidak diketahui): sesudah reboot ONT bisa
+// tidak tersambung lagi dan hanya bisa dipulihkan di lokasi. Auto tidak dihitung berisiko.
+function risky(r,mode){return mode===1||mode===2?r.link!==MODES[mode]:false}
+function sleep(ms){return new Promise(function(f){setTimeout(f,ms)})}
+// Kirim satu task dan tunggu hasilnya. UI GenieACS membuang task sesudah dicoba (ONT offline = tidak ada antrean), tetapi
+// fault-nya tertinggal dan diulang terus oleh cwmp; karena itu fault dibaca (untuk pesan) lalu dihapus.
+function sendTask(api,id,task,wait,tries){
+  return api("POST","api/devices/"+encodeURIComponent(id)+"/tasks",[task]).then(function(r){
+    if(r.status===503&&tries>0)return sleep(wait).then(function(){return sendTask(api,id,task,wait,tries-1)});
+    if(r.status===401||r.status===403)return {ok:false,why:"tidak diizinkan"};
+    if(r.status!==200)return {ok:false,why:r.status===503?"ONT sedang dalam sesi":"HTTP "+r.status};
+    var t=r.json&&r.json[0]||{};
+    if(r.cr&&r.cr!=="OK")return {ok:false,why:"tidak terjangkau: "+r.cr};
+    if(t.status==="done")return {ok:true};
+    if(t.status!=="fault")return {ok:false,why:"belum selesai (status "+t.status+")"};
+    var fid=id+":task_"+t._id;
+    return api("GET","api/faults/?filter="+encodeURIComponent('_id = "'+fid+'"')).then(function(f){
+      var x=f.json&&f.json[0];return x?"ditolak ONT: "+x.code+" "+(x.message||""):"ditolak ONT"},function(){return "ditolak ONT"}).then(function(why){
+      return api("DELETE","api/faults/"+encodeURIComponent(fid)).catch(function(){}).then(function(){return {ok:false,why:why}})});
+  },function(e){return {ok:false,why:e.message}});
+}
+// Jalankan fn untuk tiap item, paling banyak n bersamaan; stop() true = tidak memulai yang baru.
+function pool(items,n,fn,stop){
+  var i=0;function next(){if(i>=items.length||stop())return Promise.resolve();return fn(items[i++]).then(next)}
+  var w=[];for(var k=0;k<n;k++)w.push(next());return Promise.all(w)
+}
+/*ENDCORE*/
+
+function $(i){return document.getElementById(i)}
+function el(tag,props,kids){var e=document.createElement(tag);Object.keys(props||{}).forEach(function(k){if(k==="text")e.textContent=props[k];else e.setAttribute(k,props[k])});(kids||[]).forEach(function(c){e.appendChild(c)});return e}
+function api(method,path,body){
+  return fetch(path,{method:method,credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined})
+    .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+      return {status:r.status,json:j,cr:r.headers.get("Connection-Request")}})});
+}
+var rows=[],sel={},result={},busy=false,stopping=false,KEY="acs_uplink_reboot";
+// daftar "perlu reboot" disimpan di browser supaya tetap ada sesudah halaman dimuat ulang
+function pend(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function setPend(id,on){var p=pend();if(on)p[id]=Date.now();else delete p[id];try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}}
+function say(t,c){var m=$("msg");m.textContent="";if(t)m.appendChild(el("div",{"class":"msg "+(c||""),text:t}))}
+function name(r){return r.pppoe||r.sn||r.id}
+function visible(){
+  var q=$("q").value.trim().toLowerCase(),m=$("fmode").value,l=$("flink").value,s=$("fstate").value,p=pend(),now=Date.now();
+  return rows.filter(function(r){
+    if(q&&(r.id+" "+r.sn+" "+r.pppoe+" "+r.model).toLowerCase().indexOf(q)<0)return false;
+    if(m!==""&&r.mode!==+m)return false;
+    if(l&&r.link!==l)return false;
+    if(s==="online"&&!isOnline(r,now))return false;
+    if(s==="reboot"&&!p[r.id])return false;
+    if(s==="fail"&&!(result[r.id]&&result[r.id].c==="bad"))return false;
+    return true})
+}
+function chosen(){return rows.filter(function(r){return sel[r.id]})}
+function counts(){
+  var n=chosen().length;
+  $("count").textContent=n+" dipilih · "+visible().length+" tampil dari "+rows.length+" ONT Huawei · "+Object.keys(pend()).length+" perlu reboot";
+  $("apply").textContent="Ubah mode ("+n+")";$("reboot").textContent="Reboot ("+n+")";
+  $("apply").disabled=busy||!n||!$("target").value;$("reboot").disabled=busy||!n;$("stop").disabled=!busy;
+  $("load").disabled=busy;
+}
+function draw(){
+  var tb=$("rows"),p=pend(),now=Date.now();tb.textContent="";
+  visible().forEach(function(r){
+    var cb=el("input",{type:"checkbox","aria-label":"Pilih "+name(r)});cb.checked=!!sel[r.id];
+    var res=result[r.id]||(p[r.id]?{t:"perlu reboot",c:"warn"}:null),on=isOnline(r,now);
+    function td(label,kid,cls){var c=el("td",{"data-label":label});if(cls)c.className=cls;if(typeof kid==="string")c.textContent=kid;else if(kid)c.appendChild(kid);return c}
+    var tr=el("tr",{},[td("",cb,"pick"),td("Pelanggan",el("span",{},[el("b",{text:name(r)}),el("div",{"class":"m",text:r.sn})])),td("Model",r.model),
+      td("Online",el("span",{"class":"chip "+(on?"ok":"bad"),text:on?"online":"offline"})),td("Link aktif",r.link||"-"),
+      td("Mode",r.mode?MODES[r.mode]+" ("+r.mode+")":"belum terbaca"),td("Hasil",res?el("span",{"class":"chip "+res.c,text:res.t}):null)]);
+    if(sel[r.id])tr.className="sel";
+    tr.onclick=function(e){if(busy)return;var v=e.target===cb?cb.checked:!sel[r.id];if(v)sel[r.id]=1;else delete sel[r.id];cb.checked=v;tr.className=v?"sel":"";counts()};
+    tb.appendChild(tr)});
+  counts();
+}
+function load(){
+  say("Memuat daftar ONT Huawei…");
+  var proj=["DeviceID.ID","DeviceID.SerialNumber","DeviceID.ProductClass","VirtualParameters.pppoeUsername","Events.Inform",PARAM,ACCESS].join(",");
+  return api("GET","api/devices/?filter="+encodeURIComponent('DeviceID.Manufacturer LIKE "Huawei%"')+"&projection="+encodeURIComponent(proj)).then(function(r){
+    if(r.status!==200)throw new Error(r.status===401||r.status===403?"Tidak diizinkan (login GenieACS sebagai admin)":"HTTP "+r.status);
+    rows=(r.json||[]).map(toRow).sort(function(a,b){return name(a)<name(b)?-1:1});
+    var known={};rows.forEach(function(x){known[x.id]=1});Object.keys(sel).forEach(function(id){if(!known[id])delete sel[id]});
+    say("");draw();
+  }).catch(function(e){say("Gagal memuat: "+e.message,"er")});
+}
+function run(list,label,task,done){
+  busy=true;stopping=false;var ok=0,fail=0;
+  list.forEach(function(r){result[r.id]={t:"menunggu",c:""}});draw();
+  return pool(list,3,function(r){
+    result[r.id]={t:label+"…",c:""};draw();
+    return sendTask(api,r.id,task,5000,2).then(function(x){
+      if(x.ok){ok++;done(r);delete sel[r.id]}else{fail++;result[r.id]={t:x.why,c:"bad"}}
+      say(label+": "+ok+" berhasil, "+fail+" gagal, "+(list.length-ok-fail)+" sisa");draw()})
+  },function(){return stopping}).then(function(){
+    list.forEach(function(r){if(result[r.id]&&result[r.id].t==="menunggu")result[r.id]={t:"tidak dijalankan",c:"warn"}});
+    busy=false;say(label+" selesai: "+ok+" berhasil, "+fail+" gagal. Yang gagal tetap terpilih.",fail?"er":"ok");draw()});
+}
+function typed(word,text){return String(prompt(text+"\n\nKetik "+word+" untuk melanjutkan:")||"").trim().toUpperCase()===word}
+$("apply").onclick=function(){
+  var mode=+$("target").value,list=chosen();if(busy||!list.length||!MODES[mode])return;
+  var bad=list.filter(function(r){return risky(r,mode)});
+  var text="Ubah mode uplink "+list.length+" ONT menjadi "+MODES[mode]+". ONT TIDAK di-reboot.";
+  if(bad.length){
+    if(!typed("UBAH",text+"\n\nPERHATIAN: "+bad.length+" ONT sekarang tidak memakai "+MODES[mode]+" (contoh: "+bad.slice(0,3).map(name).join(", ")+"). Setelah reboot, ONT itu bisa putus dan hanya bisa dipulihkan di lokasi."))return;
+  }else if(!confirm(text))return;
+  run(list,"Ubah mode",{name:"setParameterValues",parameterValues:[[PARAM,mode,"xsd:unsignedInt"]]},function(r){r.mode=mode;setPend(r.id,true);result[r.id]={t:"mode diubah, perlu reboot",c:"warn"}});
+};
+$("reboot").onclick=function(){
+  var list=chosen();if(busy||!list.length)return;
+  var p=pend(),bad=list.filter(function(r){return p[r.id]&&risky(r,r.mode)});
+  var text="Reboot "+list.length+" ONT. Internet pelanggan terputus beberapa menit.";
+  if(bad.length){
+    if(!typed("REBOOT",text+"\n\nPERHATIAN: "+bad.length+" ONT akan pindah dari link yang sekarang aktif (contoh: "+bad.slice(0,3).map(name).join(", ")+"). Pastikan OLT-nya sudah siap."))return;
+  }else if(!confirm(text))return;
+  run(list,"Reboot",{name:"reboot"},function(r){setPend(r.id,false);result[r.id]={t:"perintah reboot diterima",c:"ok"}});
+};
+$("stop").onclick=function(){stopping=true;say("Menghentikan: yang sedang berjalan diselesaikan dulu…")};
+$("all").onclick=function(){if(busy)return;visible().forEach(function(r){sel[r.id]=1});draw()};
+$("none").onclick=function(){if(busy)return;sel={};draw()};
+$("needs").onclick=function(){if(busy)return;var p=pend();sel={};rows.forEach(function(r){if(p[r.id])sel[r.id]=1});draw()};
+$("load").onclick=function(){result={};load()};
+$("target").onchange=counts;
+["q","fmode","flink","fstate"].forEach(function(i){$(i).oninput=draw});
+window.addEventListener("beforeunload",function(e){if(busy){e.preventDefault();e.returnValue=""}});
+load();
+</script>
+</body>
+</html>
