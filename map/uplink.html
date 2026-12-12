@@ -68,7 +68,7 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:var(--soft)}
 </div>
 
 <div id="msg"></div>
-<table><thead><tr><th></th><th>Pelanggan / SN</th><th>Model</th><th>Online</th><th>Link aktif</th><th>Mode</th><th>Hasil</th></tr></thead><tbody id="rows"></tbody></table>
+<table><thead><tr><th></th><th>Username PPPoE</th><th>SN</th><th>Model</th><th>Online</th><th>Link aktif</th><th>Mode</th><th>Hasil</th></tr></thead><tbody id="rows"></tbody></table>
 
 <script>
 "use strict";
@@ -89,8 +89,9 @@ var ONLINE_MS=10*60000;
 function val(d,k){var x=d[k];return x&&x.value&&x.value[0]!=null?x.value[0]:""}
 function toRow(d){
   var a=String(val(d,ACCESS)).toUpperCase(),mode=parseInt(val(d,PARAM),10);
+  var u=String(val(d,"VirtualParameters.pppoeUsername")).trim();if(u==="-")u="";   // VP mengisi "-" bila ONT tidak punya PPPoE
   return {id:String(val(d,"DeviceID.ID")),sn:String(val(d,"DeviceID.SerialNumber")),model:String(val(d,"DeviceID.ProductClass")),
-    pppoe:String(val(d,"VirtualParameters.pppoeUsername")),mode:MODES[mode]?mode:0,
+    pppoe:u,mode:MODES[mode]?mode:0,
     link:a.indexOf("GPON")>=0?"GPON":a.indexOf("EPON")>=0?"EPON":"",last:+new Date(val(d,"Events.Inform")||0)}
 }
 function isOnline(r,now){return now-r.last<ONLINE_MS}
@@ -160,7 +161,7 @@ function draw(){
     var cb=el("input",{type:"checkbox","aria-label":"Pilih "+name(r)});cb.checked=!!sel[r.id];
     var res=result[r.id]||(p[r.id]?{t:"perlu reboot",c:"warn"}:null),on=isOnline(r,now);
     function td(label,kid,cls){var c=el("td",{"data-label":label});if(cls)c.className=cls;if(typeof kid==="string")c.textContent=kid;else if(kid)c.appendChild(kid);return c}
-    var tr=el("tr",{},[td("",cb,"pick"),td("Pelanggan",el("span",{},[el("b",{text:name(r)}),el("div",{"class":"m",text:r.sn})])),td("Model",r.model),
+    var tr=el("tr",{},[td("",cb,"pick"),td("PPPoE",r.pppoe?el("b",{text:r.pppoe}):el("span",{"class":"m",text:"—"})),td("SN",r.sn),td("Model",r.model),
       td("Online",el("span",{"class":"chip "+(on?"ok":"bad"),text:on?"online":"offline"})),td("Link aktif",r.link||"-"),
       td("Mode",r.mode?MODES[r.mode]+" ("+r.mode+")":"belum terbaca"),td("Hasil",res?el("span",{"class":"chip "+res.c,text:res.t}):null)]);
     if(sel[r.id])tr.className="sel";
@@ -173,7 +174,8 @@ function load(){
   var proj=["DeviceID.ID","DeviceID.SerialNumber","DeviceID.ProductClass","VirtualParameters.pppoeUsername","Events.Inform",PARAM,ACCESS].join(",");
   return api("GET","api/devices/?filter="+encodeURIComponent('DeviceID.Manufacturer LIKE "Huawei%"')+"&projection="+encodeURIComponent(proj)).then(function(r){
     if(r.status!==200)throw new Error(r.status===401||r.status===403?"Tidak diizinkan (login GenieACS sebagai admin)":"HTTP "+r.status);
-    rows=(r.json||[]).map(toRow).sort(function(a,b){return name(a)<name(b)?-1:1});
+    // urut username PPPoE; yang kosong di bawah
+    rows=(r.json||[]).map(toRow).sort(function(a,b){return !a.pppoe!==!b.pppoe?(a.pppoe?-1:1):name(a)<name(b)?-1:1});
     var known={};rows.forEach(function(x){known[x.id]=1});Object.keys(sel).forEach(function(id){if(!known[id])delete sel[id]});
     say("");draw();
   }).catch(function(e){say("Gagal memuat: "+e.message,"er")});
@@ -190,11 +192,13 @@ function run(list,label,task,done){
     list.forEach(function(r){if(result[r.id]&&result[r.id].t==="menunggu")result[r.id]={t:"tidak dijalankan",c:"warn"}});
     busy=false;say(label+" selesai: "+ok+" berhasil, "+fail+" gagal. Yang gagal tetap terpilih.",fail?"er":"ok");draw()});
 }
+// daftar pelanggan untuk dialog konfirmasi (paling banyak 10 baris)
+function who(list){return "\n\n"+list.slice(0,10).map(function(r){return "• "+(r.pppoe||"(tanpa PPPoE) "+r.sn)}).join("\n")+(list.length>10?"\n… dan "+(list.length-10)+" lainnya":"")}
 function typed(word,text){return String(prompt(text+"\n\nKetik "+word+" untuk melanjutkan:")||"").trim().toUpperCase()===word}
 $("apply").onclick=function(){
   var mode=+$("target").value,list=chosen();if(busy||!list.length||!MODES[mode])return;
   var bad=list.filter(function(r){return risky(r,mode)});
-  var text="Ubah mode uplink "+list.length+" ONT menjadi "+MODES[mode]+". ONT TIDAK di-reboot.";
+  var text="Ubah mode uplink "+list.length+" ONT menjadi "+MODES[mode]+". ONT TIDAK di-reboot."+who(list);
   if(bad.length){
     if(!typed("UBAH",text+"\n\nPERHATIAN: "+bad.length+" ONT sekarang tidak memakai "+MODES[mode]+" (contoh: "+bad.slice(0,3).map(name).join(", ")+"). Setelah reboot, ONT itu bisa putus dan hanya bisa dipulihkan di lokasi."))return;
   }else if(!confirm(text))return;
@@ -203,7 +207,7 @@ $("apply").onclick=function(){
 $("reboot").onclick=function(){
   var list=chosen();if(busy||!list.length)return;
   var p=pend(),bad=list.filter(function(r){return p[r.id]&&risky(r,r.mode)});
-  var text="Reboot "+list.length+" ONT. Internet pelanggan terputus beberapa menit.";
+  var text="Reboot "+list.length+" ONT. Internet pelanggan terputus beberapa menit."+who(list);
   if(bad.length){
     if(!typed("REBOOT",text+"\n\nPERHATIAN: "+bad.length+" ONT akan pindah dari link yang sekarang aktif (contoh: "+bad.slice(0,3).map(name).join(", ")+"). Pastikan OLT-nya sudah siap."))return;
   }else if(!confirm(text))return;

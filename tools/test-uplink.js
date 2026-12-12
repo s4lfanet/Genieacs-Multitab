@@ -27,6 +27,8 @@ function fakeApi(replies) {
   const r = C.toRow({ "DeviceID.ID": v("A-HG8145V5-1"), "InternetGatewayDevice.DeviceInfo.X_HW_UpPortMode": v(2),
     "InternetGatewayDevice.WANDevice.1.WANCommonInterfaceConfig.WANAccessType": v("EPON"), "Events.Inform": v(now - 60000) });
   ok("toRow mode & link", r.mode === 2 && r.link === "EPON" && C.isOnline(r, now));
+  ok("PPPoE '-' jadi kosong", C.toRow({ "DeviceID.ID": v("x"), "VirtualParameters.pppoeUsername": v("-") }).pppoe === "");
+  ok("PPPoE tampil", C.toRow({ "DeviceID.ID": v("x"), "VirtualParameters.pppoeUsername": v("andi@net") }).pppoe === "andi@net");
   ok("toRow mode belum terbaca", C.toRow({ "DeviceID.ID": v("x") }).mode === 0);
   ok("EPON -> GPON berisiko", C.risky(r, 1) === true);
   ok("EPON -> EPON aman", C.risky(r, 2) === false);
