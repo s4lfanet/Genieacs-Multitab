@@ -63,6 +63,8 @@ Diuji di **Chrome** terhadap bundle GenieACS 1.2.13 asli (yang sudah dipatch) de
 - `index.html` GenieACS tidak punya `<meta name="viewport">`, sehingga ponsel merender halaman selebar 980 px (tata letak mobile tidak pernah aktif). Tata letak modern menambahkan meta viewport saat berjalan (dan melepasnya lagi bila memakai tata letak Klasik). Bila Chrome HP memakai mode "Situs desktop", meta ini diabaikan oleh browser; sidebar tetap tampil dengan tinggi layar dinamis (`100dvh`) sehingga tombol **Log out** di dasar sidebar tidak terpotong bilah alamat.
 - Bar atas dan tab bawah dibuat dari DOM GenieACS yang sama dengan CSS; hanya tombol menu dan tombol keluar yang disisipkan lewat JavaScript (di `<html>`, di luar akar Mithril). Tombol keluar memanggil tombol *Log out* asli (dengan konfirmasi).
 - Ringkasan Overview di ponsel: kartu Total/Online/Offline/Kritis 2×2, donat 96 px, kolom persen disembunyikan (tersedia di mode Progress Bar / Kartu KPI).
+- Laci **Queue/Commit** dan popup edit dibuat selebar layar di bawah bar atas (bawaan GenieACS 720 px dan 700 px, sehingga tombolnya berada di luar layar).
+- Halaman device di ponsel (≤ 600 px): tabel WiFi/WAN/LAN menjadi kartu per baris (nama kolom ditempel sebagai `data-label`), tab menjadi kisi 3 kolom. Password yang disembunyikan ONT ditandai "(disembunyikan ONT)".
 
 ## Komposisi warna
 

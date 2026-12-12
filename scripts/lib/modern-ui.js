@@ -290,6 +290,59 @@
     D + ".legend-line{grid-template-columns:10px minmax(0,1fr) auto;font-size:12px}" +
     D + ".legend-line>.pct{display:none}" +
     "}");
+  // ---------- ponsel & tablet: laci edit (Queue/Commit), popup, halaman device ----------
+  // Bawaan GenieACS: laci selebar 720 px (margin-left:-360px) dan popup min-width 700 px, sehingga di ponsel tombol
+  // Queue/Commit berada di luar layar; laci juga tertutup bar atas (z-index 10 < 80).
+  var DR = M + "#header>.drawer-wrapper";
+  raw("@media (max-width:900px){" +
+    DR + "{top:calc(60px + env(safe-area-inset-top));left:8px;right:8px;width:auto;margin:0;z-index:90}" +
+    DR + ">.drawer{max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);overflow-y:auto;border-top:1px solid var(--acs-border);border-radius:14px}" +
+    DR + ">.drawer>div{padding:10px 12px}" +
+    DR + ">.drawer>.status{flex-wrap:wrap;align-items:center;gap:6px}" +
+    DR + ">.drawer>.status>span{margin:0}" +
+    DR + ">.drawer>.status>.actions{display:flex;flex:1 1 100%;gap:8px}" +
+    DR + " button{min-height:42px;margin:0;padding:8px 14px}" +
+    DR + ">.drawer .actions>button{flex:1}" +
+    DR + ">.drawer>.staging .parameter{display:block;max-width:100%;overflow-wrap:anywhere;white-space:normal}" +
+    DR + ">.drawer>.staging input:not([type=checkbox])," + DR + ">.drawer>.staging select{width:100%;min-height:44px;margin:6px 0 8px;padding:8px 10px;box-sizing:border-box;font-size:16px}" +
+    DR + ">.drawer>.staging .actions{display:flex;gap:8px}" +
+    DR + ">.drawer>.queue{max-height:40vh}" +
+    DR + ">.drawer>.queue>div{flex-wrap:wrap;align-items:center;gap:4px}" +
+    DR + ">.drawer>.queue .parameter," + DR + ">.drawer>.queue .value{max-width:100%;overflow-wrap:anywhere;white-space:normal}" +
+    M + ".overlay-wrapper>.overlay{box-sizing:border-box;width:94vw;max-width:94vw;max-height:86vh;max-height:86dvh;padding:12px}" +
+    M + ".overlay>.put-form{min-width:0;width:100%}" +
+    M + ".overlay :is(input:not([type=checkbox]):not([type=radio]),select,textarea,.CodeMirror){max-width:100%;box-sizing:border-box;font-size:16px}" +
+    "}");
+  raw("@media (max-width:600px){" +
+    M + "#content h1{font-size:16px;overflow-wrap:anywhere}" +
+    // tab halaman device: kisi 3 kolom
+    M + ".acs-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;box-sizing:border-box}" +
+    M + ".acs-bar label{text-align:center;padding:9px 4px!important;font-size:12px!important}" +
+    // daftar label : nilai (Ringkasan, LAN Config, Admin Web)
+    M + "table.parameter-list{width:100%}" +
+    M + "table.parameter-list th{min-width:0;width:40%;padding:8px 10px 8px 0;overflow-wrap:anywhere}" +
+    M + "table.parameter-list td{overflow-wrap:anywhere;vertical-align:top}" +
+    // tabel WiFi / WAN / LAN Host: tiap baris menjadi kartu, semua kolom terlihat tanpa geser
+    M + ".acs-p table.table{display:block;overflow:visible;min-width:0;width:100%;background:transparent;border:0;box-shadow:none}" +
+    M + ".acs-p table.table thead{display:none}" +
+    M + ".acs-p table.table tbody," + M + ".acs-p table.table tfoot," + M + ".acs-p table.table tfoot tr," + M + ".acs-p table.table tfoot td{display:block}" +
+    M + ".acs-p table.table tbody>tr{display:block;margin:0 0 10px;padding:4px 12px;background:var(--acs-surface);border:1px solid var(--acs-border);border-radius:12px}" +
+    M + ".acs-p table.table tbody>tr>td{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:10px;align-items:center;min-height:36px;padding:3px 0;border:0;text-align:left;overflow-wrap:anywhere}" +
+    M + ".acs-p table.table tbody>tr>td:empty[data-label='']{display:none}" +
+    M + ".acs-p table.table tbody>tr>td:empty:not([data-label=''])::after{content:'—';color:var(--acs-muted)}" +
+    M + ".acs-p table.table tbody>tr>td:empty[data-label='']+td{border-top:0}" +
+    M + ".acs-p .parameter-value{display:flex;align-items:center;gap:6px;min-width:0}" +
+    M + ".acs-p table.table tbody>tr>td:not(:empty)+td," + M + ".acs-p table.table tbody>tr>td[data-label]:not([data-label=''])+td{border-top:1px solid color-mix(in srgb,var(--acs-border) 55%,transparent)}" +
+    M + ".acs-p table.table tbody>tr>td::before{content:attr(data-label);color:var(--acs-muted);font-size:12px;font-weight:600}" +
+    M + ".acs-p table.table tbody>tr>td:not([data-label]),"+ M + ".acs-p table.table tbody>tr>td[data-label='']{display:block;text-align:right}" +
+    M + ".acs-p table.table tbody>tr>td .long-text{max-width:100%;white-space:normal;overflow-wrap:anywhere}" +
+    M + ".acs-p .parameter-value button{min-width:36px;min-height:34px}" +
+    "}");
+  // ONT menyembunyikan password (terbaca kosong): beri keterangan supaya tidak dikira gagal
+  r(".acs-p td[data-label*='Password'] .parameter-value>span:empty::before", "content:'(disembunyikan ONT)';color:var(--acs-muted);font-size:12px;font-style:italic");
+  // judul branding (.logo::after) mengikuti tinggi bar
+  r("#header>.logo::after", "margin:0 0 0 4px;font-size:16px;line-height:1.2;white-space:nowrap");
+
   raw("@media (min-width:1500px){" + M + ".pie-chart{--dn:140px}" + "}");
 
   raw("html:not(.acs-modern) .legend-line>.lbl::after{content:': '}html:not(.acs-modern) .legend-line>.pct::before{content:' ('}html:not(.acs-modern) .legend-line>.pct::after{content:')'}");
@@ -403,6 +456,28 @@
     if (t.closest("#side-menu a") || !t.closest("#side-menu")) h.classList.remove("acs-nav-open");
   }, true);
   window.addEventListener("hashchange", function () { h.classList.remove("acs-nav-open"); });
+
+  // nama kolom ditempel ke tiap sel tabel halaman device, dipakai tampilan kartu di ponsel
+  function labelCells() {
+    var ts = d.querySelectorAll(".acs-p table.table");
+    for (var i = 0; i < ts.length; i++) {
+      var th = ts[i].querySelectorAll("thead th"), tr = ts[i].querySelectorAll("tbody>tr");
+      for (var j = 0; j < tr.length; j++) {
+        var td = tr[j].children, col = 0;
+        for (var k = 0; k < td.length; k++) {
+          var t = th[col] && td[k].colSpan === 1 ? th[col].textContent : "";
+          col += td[k].colSpan;
+          if (td[k].getAttribute("data-label") !== t) td[k].setAttribute("data-label", t);
+        }
+      }
+    }
+  }
+  var queued = false;
+  new MutationObserver(function () {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; labelCells(); });
+  }).observe(h, { childList: true, subtree: true, characterData: true });
 
   apply();
   mkBar();

@@ -597,7 +597,7 @@
  },
  {
   "_id": "ui.device.1.components.6.components.0.parameters.0.label",
-  "value": "'WiFi Password'"
+  "value": "'Password WiFi 2.4GHz'"
  },
  {
   "_id": "ui.device.1.components.6.components.0.parameters.0.parameter",
@@ -617,7 +617,7 @@
  },
  {
   "_id": "ui.device.1.components.7.components.0.parameters.0.label",
-  "value": "'WiFi Password'"
+  "value": "'Password WiFi 2.4GHz'"
  },
  {
   "_id": "ui.device.1.components.7.components.0.parameters.0.parameter",
@@ -636,7 +636,47 @@
   "value": "'container'"
  },
  {
+  "_id": "ui.device.1.components.8.components.0.parameters.0.label",
+  "value": "'Password WiFi 5GHz'"
+ },
+ {
+  "_id": "ui.device.1.components.8.components.0.parameters.0.parameter",
+  "value": "InternetGatewayDevice.LANDevice.1.WLANConfiguration.5.PreSharedKey.1.KeyPassphrase"
+ },
+ {
+  "_id": "ui.device.1.components.8.components.0.type",
+  "value": "'parameter-list'"
+ },
+ {
+  "_id": "ui.device.1.components.8.filter",
+  "value": "(InternetGatewayDevice.LANDevice.1.WLANConfiguration.5.PreSharedKey.1.KeyPassphrase IS NOT NULL)"
+ },
+ {
   "_id": "ui.device.1.components.8.type",
+  "value": "'container'"
+ },
+ {
+  "_id": "ui.device.1.components.9.components.0.parameters.0.label",
+  "value": "'Password WiFi 5GHz'"
+ },
+ {
+  "_id": "ui.device.1.components.9.components.0.parameters.0.parameter",
+  "value": "InternetGatewayDevice.LANDevice.1.WLANConfiguration.5.KeyPassphrase"
+ },
+ {
+  "_id": "ui.device.1.components.9.components.0.type",
+  "value": "'parameter-list'"
+ },
+ {
+  "_id": "ui.device.1.components.9.filter",
+  "value": "(InternetGatewayDevice.LANDevice.1.WLANConfiguration.5.PreSharedKey.1.KeyPassphrase IS NULL) AND (InternetGatewayDevice.LANDevice.1.WLANConfiguration.5.KeyPassphrase IS NOT NULL)"
+ },
+ {
+  "_id": "ui.device.1.components.9.type",
+  "value": "'container'"
+ },
+ {
+  "_id": "ui.device.1.components.10.type",
   "value": "'tags'"
  },
  {
