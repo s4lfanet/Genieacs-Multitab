@@ -60,6 +60,7 @@
     portal: ico("<path d='M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0'/><circle cx='12' cy='19' r='1'/><path d='M3 9a14 14 0 0 1 18 0'/>"),
     voice: ico("<rect x='9' y='3' width='6' height='12' rx='3'/><path d='M5 11a7 7 0 0 0 14 0M12 18v3'/>"),
     bridge: ico("<rect x='3' y='14' width='18' height='6' rx='2'/><path d='M7 14V8a5 5 0 0 1 10 0v6M7 17h.01M11 17h.01'/>"),
+    uplink: ico("<rect x='3' y='13' width='18' height='8' rx='2'/><path d='M7 17h.01M11 17h.01M12 13V3M8 7l4-4 4 4'/>"),
     status: ico("<path d='M3 12h4l3-8 4 16 3-8h4'/>"),
     update: ico("<path d='M12 3v12M7 10l5 5 5-5'/><path d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2'/>"),
     theme: ico("<path d='M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.1-.5-1.3.4-2.4 1.8-2.4H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3z'/><circle cx='7.5' cy='11' r='1'/><circle cx='10.5' cy='7' r='1'/><circle cx='15.5' cy='7.5' r='1'/>")
