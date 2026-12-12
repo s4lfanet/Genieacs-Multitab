@@ -479,6 +479,51 @@
     requestAnimationFrame(function () { queued = false; labelCells(); });
   }).observe(h, { childList: true, subtree: true, characterData: true });
 
+  // ---------- banner "Configuration has been modified" ----------
+  // GenieACS memunculkannya untuk SETIAP tulisan ke Config, termasuk data status (cek Update, bot WA, Voice AI, OTP portal)
+  // yang tidak mengubah tampilan. Banner disembunyikan bila menu/halaman (clientConfig) dan hak akses sama dengan saat
+  // halaman ini dimuat; bila berbeda (atau tidak bisa diperiksa) banner tampil seperti biasa.
+  function stable(v) {
+    if (Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+    if (v && typeof v === "object") return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + stable(v[k]); }).join(",") + "}";
+    return JSON.stringify(v);
+  }
+  var loaded = stable([window.clientConfig, window.permissionSets]), seenSnap = null, sameUi = false, checking = false;
+  function pageValue(html, name) {
+    var x = new RegExp("window\\." + name + " = (.*);\\r?\\n").exec(html);
+    return JSON.parse(x[1]);
+  }
+  function banner() {
+    var n = d.querySelectorAll(".notification");
+    for (var i = 0; i < n.length; i++) if (n[i].textContent.indexOf("Configuration has been modified") >= 0) return n[i];
+    return null;
+  }
+  function checkBanner() {
+    var b = banner();
+    if (!b || checking) return;
+    b.style.display = sameUi ? "none" : "";
+    checking = true;
+    var opt = { credentials: "same-origin", cache: "no-store" };
+    fetch("status", opt).then(function (r) {
+      var snap = r.headers.get("x-config-snapshot");
+      if (snap === seenSnap) return;
+      return fetch("./", opt).then(function (p) { return p.text(); }).then(function (t) {
+        sameUi = stable([pageValue(t, "clientConfig"), pageValue(t, "permissionSets")]) === loaded;
+        seenSnap = snap;
+      });
+    }).catch(function () { sameUi = false; seenSnap = null; }).then(function () {
+      checking = false;
+      var el = banner();
+      if (el) el.style.display = sameUi ? "none" : "";
+    });
+  }
+  // sembunyikan dulu saat baru muncul supaya tidak berkedip, lalu periksa
+  new MutationObserver(function () {
+    var b = banner();
+    if (b && !b.getAttribute("data-acs-seen")) { b.setAttribute("data-acs-seen", "1"); b.style.display = "none"; seenSnap = null; sameUi = true; checkBanner(); }
+  }).observe(h, { childList: true, subtree: true });
+  setInterval(checkBanner, 10000);
+
   apply();
   mkBar();
   setInterval(function () { syncPanel(); mkBar(); }, 1500);

@@ -66,6 +66,10 @@ Diuji di **Chrome** terhadap bundle GenieACS 1.2.13 asli (yang sudah dipatch) de
 - Laci **Queue/Commit** dan popup edit dibuat selebar layar di bawah bar atas (bawaan GenieACS 720 px dan 700 px, sehingga tombolnya berada di luar layar).
 - Halaman device di ponsel (≤ 600 px): tabel WiFi/WAN/LAN menjadi kartu per baris (nama kolom ditempel sebagai `data-label`), tab menjadi kisi 3 kolom. Password yang disembunyikan ONT ditandai "(disembunyikan ONT)".
 
+## Notif "Configuration has been modified"
+
+GenieACS menampilkannya untuk setiap tulisan ke Config, termasuk data status (`update.status`, `wabot.status`, `voice.a`, `portal.out.*`, `nbi.fw.status`). Dengan tema terpasang, notif disembunyikan bila menu/halaman dan hak akses sama dengan saat halaman dimuat; bila berbeda, atau tidak bisa diperiksa, notif tetap tampil.
+
 ## Komposisi warna
 
 Tiap tema punya token latar halaman (`bg`), permukaan kartu (`sf`), sidebar/header (`hd`), teks, teks redup, aksen, dan palet grafik (`cp`). Pedoman yang dipakai: teks dan teks redup ≥ 4,5:1 terhadap kartu; palet grafik ≥ 3,4:1 (terang) / ≥ 4:1 (gelap); kartu harus terpisah dari latar (latar terang diberi semburat warna tema, latar gelap lebih gelap dari kartu). Warna merah/oranye/kuning dari Config tetap sebagai penanda status, hanya diselaraskan kejenuhan dan kecerahannya per tema.
