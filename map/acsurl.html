@@ -17,6 +17,12 @@ button{font:inherit;font-weight:600;border:1px solid var(--bd);background:var(--
 button.pri{background:var(--pri);border-color:var(--pri);color:var(--on)}
 button.bad{color:var(--bad);border-color:var(--bad)}
 button:disabled{opacity:.5;cursor:default}
+#dlg{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:12px}
+#dlg .box{background:var(--surface);color:var(--fg);border:1px solid var(--bd);border-radius:14px;max-width:560px;width:100%;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column}
+#dlg .body{padding:16px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.5}
+#dlg .foot{padding:12px 16px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:10px}
+#dlg input{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
+#dlg .btns{display:flex;gap:8px;justify-content:flex-end}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .m{color:var(--mut);font-size:12px}
 table{width:100%;border-collapse:collapse}td,th{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
@@ -291,14 +297,33 @@ function run(list,target,label){
 }
 // daftar pelanggan untuk dialog konfirmasi (paling banyak 10 baris)
 function who(list){return "\n\n"+list.slice(0,10).map(function(r){return "• "+(r.pppoe||"(tanpa PPPoE) "+r.sn)+"  ["+shortUrl(r.url)+"]"}).join("\n")+(list.length>10?"\n… dan "+(list.length-10)+" lainnya":"")}
-function typed(word,text){return String(prompt(text+"\n\nKetik "+word+" untuk melanjutkan:")||"").trim().toUpperCase()===word}
+// Dialog di halaman (bukan prompt() bawaan browser: di ponsel teks panjang mendorong kolom ketik keluar layar sehingga tidak bisa dikonfirmasi).
+// Teks di area yang bisa digulir; kolom ketik dan tombol selalu terlihat di bawah. Promise -> true/false.
+function ask(text,word){
+  return new Promise(function(res){
+    var old=$("dlg");if(old)old.parentNode.removeChild(old);
+    var inp=word?el("input",{type:"text",autocomplete:"off",autocapitalize:"characters",placeholder:"Ketik "+word}):null;
+    var go=el("button",{"class":"pri",text:"Lanjutkan"}),no=el("button",{text:"Batal"});
+    var back=el("div",{id:"dlg",role:"dialog","aria-modal":"true"},[el("div",{"class":"box"},[el("div",{"class":"body",text:text}),
+      el("div",{"class":"foot"},(word?[el("div",{text:"Ketik "+word+" lalu tekan Lanjutkan:"}),inp]:[]).concat([el("div",{"class":"btns"},[no,go])]))])]);
+    function close(v){if(back.parentNode)back.parentNode.removeChild(back);document.removeEventListener("keydown",key);res(v)}
+    function ok(){if(word&&String(inp.value).trim().toUpperCase()!==word){inp.style.borderColor="var(--bad)";inp.focus();return}close(true)}
+    function key(e){if(e.key==="Escape")close(false);else if(e.key==="Enter")ok()}
+    go.onclick=ok;no.onclick=function(){close(false)};document.addEventListener("keydown",key);
+    document.body.appendChild(back);(inp||go).focus();
+  });
+}
 function start(list,single){
-  var target=$("target").value.trim(),err=checkUrl(target);if(busy||!list.length||err)return;
+  var target=$("target").value.trim(),err=checkUrl(target);
+  if(busy)return;
+  if(err){say("URL tujuan belum valid: "+err,"er");return}
+  if(!list.length){say("Belum ada ONT yang dipilih.","er");return}
   var same=list.filter(function(r){return sameUrl(r.url,target)});
-  if(same.length){list=list.filter(function(r){return same.indexOf(r)<0});say(same.length+" ONT sudah memakai URL ini dan dilewati.","");if(!list.length)return}
+  if(same.length){list=list.filter(function(r){return same.indexOf(r)<0});if(list.length)say(same.length+" ONT sudah memakai URL ini dan dilewati.","");if(!list.length){say(same.length+" ONT yang dipilih sudah memakai URL ini: tidak ada yang perlu diganti.","er");return}}
   var text="Ganti URL ACS "+list.length+" ONT menjadi:\n"+target+"\n\nSesudah diterima, ONT pindah ke ACS tersebut dan tidak lagi terlihat di sini. Bila URL salah atau tidak terjangkau, ONT hanya bisa dipulihkan di lokasi."+who(list);
-  if(single){if(!confirm(text))return}else if(!typed("GANTI",text))return;
-  run(list,target,single?"Uji 1 ONT":"Ganti URL ACS");
+  ask(text,single?null:"GANTI").then(function(yes){
+    if(!yes){say("Dibatalkan: tidak ada URL yang diganti.","");return}
+    run(list,target,single?"Uji 1 ONT":"Ganti URL ACS")});
 }
 $("apply").onclick=function(){start(chosen(),false)};
 $("test").onclick=function(){start(chosen().slice(0,1),true)};
