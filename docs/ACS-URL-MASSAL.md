@@ -8,7 +8,21 @@ Halaman **Admin → Jaringan → URL ACS** (`/acsurl.html`) mengganti `Managemen
 2. Isi **URL ACS tujuan** (`http://alamat:7547` atau `https://domain:7547/`). Format diperiksa sebelum tombol aktif (maksimal 256 karakter, port 1-65535).
 3. Centang satu ONT yang terjangkau di lokasi, tekan **Uji 1 ONT**, dan pastikan ONT itu muncul di ACS tujuan.
 4. Pilih ONT lain (atau **Pilih semua yang tampil**), tekan **Ganti URL ACS**, lalu ketik `GANTI` pada dialog konfirmasi.
-5. **Unduh hasil (CSV)** menyimpan daftar URL lama, URL baru, dan hasil per ONT sebagai catatan.
+5. Banner hasil menempel di bagian atas halaman: jumlah ONT yang **diterima** dan yang **gagal** (alasannya ada di kolom Hasil).
+6. Tunggu ±20 menit, lalu tekan **Muat ulang & periksa hasil** (lihat "Memastikan ONT sudah pindah").
+7. **Unduh hasil (CSV)** menyimpan URL lama, URL baru, waktu, dan status tiap ONT yang pernah diganti.
+
+## Memastikan ONT sudah pindah
+
+"Diterima" hanya berarti ONT menerima URL baru. Begitu ONT pindah, GenieACS ini tidak bisa lagi mengonfirmasinya langsung, jadi halaman memberi **indikasi** dari inform terakhir ONT. Riwayat 14 hari disimpan di browser yang dipakai, dan tetap ada sesudah halaman ditutup:
+
+| Status | Arti |
+|---|---|
+| diterima ONT; cek lagi N menit lagi | belum 20 menit sejak diganti |
+| tidak inform lagi ke sini: kemungkinan sudah pindah | sesudah 20 menit tidak ada inform baru ke ACS ini |
+| masih inform ke ACS ini sesudah diganti: URL belum berlaku | ONT masih melapor ke sini (mis. perlu reboot, atau ONT mengabaikan URL itu) |
+
+Filter status **Kemungkinan sudah pindah** dan **Masih inform ke sini** memudahkan menindaklanjuti. Ini bukan bukti: ONT dengan interval inform lebih panjang dari 20 menit bisa tampak "sudah pindah" padahal belum, dan bukti pasti hanya ONT itu muncul di ACS tujuan.
 
 Tiga ONT diproses bersamaan. **Hentikan** tidak memulai ONT berikutnya.
 

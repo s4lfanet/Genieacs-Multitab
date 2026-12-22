@@ -44,6 +44,15 @@ function fakeApi(replies) {
   ok("csv netralkan rumus", C.csvCell("=1+1") === '"\'=1+1"' && C.csvCell("@x") === '"\'@x"' && C.csvCell("-1") === '"\'-1"');
   ok("csv biasa", C.csvCell("andi@net") === '"andi@net"' && C.csvCell(null) === '""');
 
+  const at = now - 5 * 60000;
+  ok("verdict tanpa riwayat", C.verdict({ last: now }, null, now) === null);
+  ok("verdict menunggu", C.verdict({ last: at - 1000 }, { at }, now).k === "wait");
+  ok("verdict menunggu menyebut sisa menit", /15 menit/.test(C.verdict({ last: at - 1000 }, { at }, now).t));
+  ok("verdict masih inform", C.verdict({ last: at + 200000 }, { at }, now).k === "still");
+  ok("inform dalam masa tenggang bukan 'masih inform'", C.verdict({ last: at + 30000 }, { at }, now).k === "wait");
+  ok("verdict pindah", C.verdict({ last: now - 31 * 60000 }, { at: now - 30 * 60000 }, now).k === "moved");
+  ok("verdict masih inform setelah lama", C.verdict({ last: now - 60000 }, { at: now - 60 * 60000 }, now).k === "still");
+
   const task = { name: "setParameterValues", parameterValues: [["InternetGatewayDevice.ManagementServer.URL", "http://x:7547", "xsd:string"]] };
   let api = fakeApi([{ status: 200, cr: "OK", json: [{ _id: "t1", status: "done" }] }]);
   let x = await C.sendTask(api, "id 1", task, 1, 2);
