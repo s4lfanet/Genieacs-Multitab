@@ -315,9 +315,10 @@
     "}");
   raw("@media (max-width:600px){" +
     M + "#content h1{font-size:16px;overflow-wrap:anywhere}" +
-    // tab halaman device: kisi 3 kolom
-    M + ".acs-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;box-sizing:border-box}" +
-    M + ".acs-bar label{text-align:center;padding:9px 4px!important;font-size:12px!important}" +
+    // tab halaman device: satu baris yang bisa digeser ke samping (label tidak terpotong / bertumpuk)
+    M + ".acs-bar{display:flex;flex-wrap:nowrap;gap:4px;width:100%;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}" +
+    M + ".acs-bar::-webkit-scrollbar{display:none}" +
+    M + ".acs-bar label{flex:0 0 auto;white-space:nowrap;text-align:center;padding:9px 14px!important;font-size:13px!important;scroll-snap-align:center}" +
     // daftar label : nilai (Ringkasan, LAN Config, Admin Web)
     M + "table.parameter-list{width:100%}" +
     M + "table.parameter-list th{min-width:0;width:40%;padding:8px 10px 8px 0;overflow-wrap:anywhere}" +
@@ -472,6 +473,14 @@
       }
     }
   }
+  // tab device yang dipilih digeser ke tengah bar (bar bisa digulir di ponsel)
+  function centerTab() {
+    var l = document.querySelector(".acs-bar .acs-r:checked+label") || document.querySelector(".acs-bar .acs-l1");
+    var bar = l && l.closest(".acs-bar");
+    if (bar && bar.scrollWidth > bar.clientWidth + 2) { var lr = l.getBoundingClientRect(), br = bar.getBoundingClientRect(); bar.scrollTo({ left: bar.scrollLeft + (lr.left - br.left) - (br.width - lr.width) / 2, behavior: "auto" }); }
+  }
+  document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest(".acs-bar")) { setTimeout(centerTab, 60); setTimeout(centerTab, 300); } }, true);
+  setTimeout(centerTab, 600);
   var queued = false;
   new MutationObserver(function () {
     if (queued) return;
