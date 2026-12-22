@@ -24,7 +24,10 @@ th{color:var(--mut);font-size:11px;font-weight:700;text-transform:uppercase;lett
 tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:var(--soft)}
 .chip{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--soft);color:var(--mut)}
 .chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}
-.msg{border-radius:10px;padding:10px 14px;margin:0 0 12px;background:var(--soft)}
+#msg{position:sticky;top:0;z-index:5}
+.msg{border-radius:10px;padding:10px 14px;margin:0 0 12px;background:var(--soft);box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.msg small{display:block;font-weight:400;margin-top:4px}
+.sum{margin-top:6px;font-weight:600}
 .msg.er{border:1px solid var(--bad);color:var(--bad)}.msg.ok{border:1px solid var(--ok);color:var(--ok)}
 @media (max-width:700px){
   body{padding:12px 10px 90px}
@@ -47,8 +50,8 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:var(--soft)}
     <input type="text" id="q" placeholder="Cari SN, username PPPoE, model, atau ID" style="flex:1;min-width:220px">
     <select id="fvendor"><option value="">Semua merk</option></select>
     <select id="furl"><option value="">Semua URL ACS</option></select>
-    <select id="fstate"><option value="">Semua status</option><option value="online">Hanya online</option><option value="done">Sudah diganti</option><option value="fail">Gagal</option></select>
-    <button id="load">Muat ulang daftar</button>
+    <select id="fstate"><option value="">Semua status</option><option value="online">Hanya online</option><option value="done">Sudah diganti (semua)</option><option value="moved">Kemungkinan sudah pindah</option><option value="still">Masih inform ke sini</option><option value="fail">Gagal</option></select>
+    <button id="load">Muat ulang &amp; periksa hasil</button>
   </div>
 </div>
 
@@ -66,6 +69,7 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:var(--soft)}
   </div>
   <div class="m" id="terr" style="margin-top:6px"></div>
   <div class="m" id="count" style="margin-top:8px"></div>
+  <div class="sum" id="sum"></div>
 </div>
 
 <div id="msg"></div>
@@ -138,6 +142,18 @@ function pool(items,n,fn,stop){
 }
 // Baris CSV (kutip ganda, rumus spreadsheet dinetralkan dengan apostrof di depan)
 function csvCell(x){x=String(x==null?"":x);if(/^[=+\-@\t\r]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'}
+// Bukti pindah ACS. Sesudah URL diganti, ONT pindah ke ACS tujuan sehingga GenieACS ini tidak bisa mengonfirmasinya secara langsung.
+// Yang bisa dibaca di sini hanya inform terakhir ONT: bila ONT masih inform ke sini sesudah penggantian, URL belum berlaku
+// (mis. perlu reboot / ONT menolak diam-diam); bila sudah cukup lama tidak ada inform baru, kemungkinan besar sudah pindah.
+// Ini INDIKASI, bukan bukti: pastikan juga ONT itu muncul di ACS tujuan.
+var WAIT_MS=20*60000,GRACE_MS=90000;
+function verdict(r,e,now){
+  if(!e)return null;
+  var age=now-e.at;
+  if(r.last>e.at+GRACE_MS)return {k:"still",t:"masih inform ke ACS ini sesudah diganti: URL belum berlaku",c:"warn"};
+  if(age<WAIT_MS)return {k:"wait",t:"diterima ONT; cek lagi "+Math.ceil((WAIT_MS-age)/60000)+" menit lagi",c:""};
+  return {k:"moved",t:"tidak inform lagi ke sini: kemungkinan sudah pindah",c:"ok"};
+}
 /*ENDCORE*/
 
 function $(i){return document.getElementById(i)}
@@ -147,7 +163,11 @@ function api(method,path,body){
     .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
       return {status:r.status,json:j,cr:r.headers.get("Connection-Request")}})});
 }
-var rows=[],sel={},result={},log=[],busy=false,stopping=false;
+var rows=[],sel={},result={},busy=false,stopping=false,LOGKEY="acs_acsurl_log",KEEP_MS=14*86400000;
+// riwayat penggantian disimpan di browser (14 hari) supaya hasilnya bisa diperiksa lagi sesudah halaman ditutup
+function getLog(){var o={};try{o=JSON.parse(localStorage.getItem(LOGKEY))||{}}catch(e){}var n=Date.now();Object.keys(o).forEach(function(k){if(n-o[k].at>KEEP_MS)delete o[k]});return o}
+function putLog(id,e){var o=getLog();o[id]=e;try{localStorage.setItem(LOGKEY,JSON.stringify(o))}catch(x){}}
+function verdictOf(r){return verdict(r,getLog()[r.id],Date.now())}
 function say(t,c){var m=$("msg");m.textContent="";if(t)m.appendChild(el("div",{"class":"msg "+(c||""),text:t}))}
 function name(r){return r.pppoe||r.sn||r.id}
 function shortUrl(s){return s||"belum terbaca"}
@@ -158,7 +178,10 @@ function visible(){
     if(v&&r.vendor!==v)return false;
     if(uf==="\u0000"?r.url!=="":uf&&r.url!==uf)return false;
     if(s==="online"&&!isOnline(r,now))return false;
-    if(s==="done"&&!(result[r.id]&&result[r.id].c==="ok"))return false;
+    var vd=verdictOf(r);
+    if(s==="done"&&!vd)return false;
+    if(s==="moved"&&!(vd&&vd.k==="moved"))return false;
+    if(s==="still"&&!(vd&&vd.k==="still"))return false;
     if(s==="fail"&&!(result[r.id]&&result[r.id].c==="bad"))return false;
     return true})
 }
@@ -178,13 +201,15 @@ function counts(){
   $("terr").textContent=$("target").value.trim()&&tv?tv:"";
   $("apply").textContent="Ganti URL ACS ("+n+")";
   $("apply").disabled=busy||!n||!!tv;$("test").disabled=busy||!n||!!tv;$("stop").disabled=!busy;
-  $("load").disabled=busy;$("csv").disabled=!log.length;
+  $("load").disabled=busy;$("csv").disabled=!Object.keys(getLog()).length;
+  var c={wait:0,moved:0,still:0},tot=0;rows.forEach(function(r){var v=verdictOf(r);if(v){tot++;c[v.k]++}});
+  $("sum").textContent=tot?"Riwayat 14 hari: "+tot+" ONT diganti · "+c.moved+" kemungkinan sudah pindah · "+c.wait+" menunggu · "+c.still+" masih inform ke sini (URL belum berlaku)":"";
 }
 function draw(){
   var tb=$("rows"),now=Date.now();tb.textContent="";
   visible().forEach(function(r){
     var cb=el("input",{type:"checkbox","aria-label":"Pilih "+name(r)});cb.checked=!!sel[r.id];
-    var res=result[r.id]||null,on=isOnline(r,now);
+    var res=result[r.id]||verdictOf(r),on=isOnline(r,now);
     function td(label,kid,cls){var c=el("td",{"data-label":label});if(cls)c.className=cls;if(typeof kid==="string")c.textContent=kid;else if(kid)c.appendChild(kid);return c}
     var tr=el("tr",{},[td("",cb,"pick"),td("PPPoE",r.pppoe?el("b",{text:r.pppoe}):el("span",{"class":"m",text:"—"})),td("SN",r.sn),td("Merk / model",(r.vendor||"-")+" "+r.model),
       td("Online",el("span",{"class":"chip "+(on?"ok":"bad"),text:on?"online":"offline"})),td("URL ACS",shortUrl(r.url)),td("Hasil",res?el("span",{"class":"chip "+res.c,text:res.t}):null)]);
@@ -211,12 +236,16 @@ function run(list,target,label){
     result[r.id]={t:label+"…",c:""};draw();
     var from=r.url;
     return sendTask(api,r.id,{name:"setParameterValues",parameterValues:[[r.param,target,"xsd:string"]]},5000,2).then(function(x){
-      if(x.ok){ok++;r.url=target;delete sel[r.id];result[r.id]={t:"diganti; ONT pindah ACS",c:"ok"};log.push([r.pppoe,r.sn,r.id,from,target,"diganti",new Date().toISOString()])}
-      else{fail++;result[r.id]={t:x.why,c:"bad"};log.push([r.pppoe,r.sn,r.id,from,target,"gagal: "+x.why,new Date().toISOString()])}
-      say(label+": "+ok+" berhasil, "+fail+" gagal, "+(list.length-ok-fail)+" sisa");draw()})
+      if(x.ok){ok++;r.url=target;delete sel[r.id];result[r.id]={t:"diterima ONT: URL diganti",c:"ok"};putLog(r.id,{at:Date.now(),from:from,to:target,pppoe:r.pppoe,sn:r.sn})}
+      else{fail++;result[r.id]={t:x.why,c:"bad"}}
+      say(label+": "+(ok+fail)+" dari "+list.length+" diproses ("+ok+" diterima, "+fail+" gagal)");draw()})
   },function(){return stopping}).then(function(){
     list.forEach(function(r){if(result[r.id]&&result[r.id].t==="menunggu")result[r.id]={t:"tidak dijalankan",c:"warn"}});
-    busy=false;say(label+" selesai: "+ok+" berhasil, "+fail+" gagal. Yang gagal tetap terpilih."+(ok?" ONT yang berhasil kini terhubung ke ACS tujuan, bukan ke sini.":""),fail?"er":"ok");fillFilters();draw()});
+    busy=false;fillFilters();draw();
+    var m=el("div",{"class":"msg "+(fail?"er":"ok")});
+    m.appendChild(document.createTextNode(label+" selesai: "+ok+" diterima ONT, "+fail+" gagal."+(fail?" Yang gagal tetap terpilih (lihat kolom Hasil).":"")));
+    if(ok){var sm=el("small",{text:"\"Diterima\" berarti ONT sudah memakai URL baru dan akan pindah ke ACS tujuan; GenieACS ini tidak bisa mengonfirmasinya langsung. Tunggu ±20 menit lalu tekan \"Muat ulang & periksa hasil\": ONT yang berhenti inform ke sini ditandai \"kemungkinan sudah pindah\". Pastikan juga ONT itu muncul di ACS tujuan."});m.appendChild(sm)}
+    $("msg").textContent="";$("msg").appendChild(m);window.scrollTo(0,0)});
 }
 // daftar pelanggan untuk dialog konfirmasi (paling banyak 10 baris)
 function who(list){return "\n\n"+list.slice(0,10).map(function(r){return "• "+(r.pppoe||"(tanpa PPPoE) "+r.sn)+"  ["+shortUrl(r.url)+"]"}).join("\n")+(list.length>10?"\n… dan "+(list.length-10)+" lainnya":"")}
@@ -236,7 +265,10 @@ $("all").onclick=function(){if(busy)return;visible().forEach(function(r){sel[r.i
 $("none").onclick=function(){if(busy)return;sel={};draw()};
 $("load").onclick=function(){result={};load()};
 $("csv").onclick=function(){
-  var t="Username PPPoE,SN,ID,URL lama,URL baru,Hasil,Waktu\r\n"+log.map(function(l){return l.map(csvCell).join(",")}).join("\r\n")+"\r\n";
+  var L=getLog(),byId={};rows.forEach(function(r){byId[r.id]=r});
+  var t="Username PPPoE,SN,ID,URL lama,URL baru,Waktu diganti,Status\r\n"+Object.keys(L).map(function(id){
+    var e=L[id],r=byId[id],v=r?verdict(r,e,Date.now()):null;
+    return [e.pppoe,e.sn,id,e.from,e.to,new Date(e.at).toISOString(),v?v.t:"(ONT tidak ada di daftar ACS ini)"].map(csvCell).join(",")}).join("\r\n")+"\r\n";
   var a=el("a",{href:URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"})),download:"url-acs-massal.csv"});document.body.appendChild(a);a.click();document.body.removeChild(a);
 };
 $("target").placeholder="URL ACS tujuan, mis. http://"+(location.hostname||"acs.contoh.id")+":7547";
