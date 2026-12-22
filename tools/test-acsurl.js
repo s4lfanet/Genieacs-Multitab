@@ -74,6 +74,53 @@ function fakeApi(replies) {
   api = fakeApi([{ status: 403 }]);
   ok("403", (await C.sendTask(api, "id", task, 1, 2)).why === "tidak diizinkan");
 
+  // ---- applyOne / readUrl / forcers ----
+  const PU = "InternetGatewayDevice.ManagementServer.URL", TG = "http://acs.baru:7547";
+  // API tiruan: tag, task, lalu pembacaan URL (reads = urutan nilai yang dibaca ulang)
+  function seqApi(reads, opts) {
+    opts = opts || {}; const calls = []; let ri = 0;
+    const a = (method, url, body) => {
+      const u = decodeURIComponent(url); calls.push(method + " " + u + (body ? " " + JSON.stringify(body) : ""));
+      if (method === "POST" && /\/tags$/.test(u)) return opts.tagFail ? Promise.reject(new Error("x")) : Promise.resolve({ status: 200 });
+      if (method === "POST") return Promise.resolve(opts.task || { status: 200, cr: "OK", json: [{ _id: "t", status: "done" }] });
+      if (method === "GET" && /api\/devices\//.test(u)) { const v = reads[Math.min(ri++, reads.length - 1)]; return Promise.resolve({ status: 200, json: v === null ? [] : [{ [PU]: { value: [v] } }] }); }
+      return Promise.resolve({ status: 200, json: [] });
+    };
+    a.calls = calls; return a;
+  };
+  const row = { id: "A-1", param: PU };
+  let ap = seqApi([TG]);
+  x = await C.applyOne(ap, row, TG, 1);
+  ok("applyOne ok bila URL terbaca = tujuan", x.state === "ok" && x.tagged === true);
+  ok("applyOne memasang tag sebelum task", /POST api\/devices\/A-1\/tags \{"acs_bebas":true\}/.test(ap.calls[0]) && /tasks/.test(ap.calls[1]));
+  ok("applyOne task berisi URL tujuan", /setParameterValues/.test(ap.calls[1]) && ap.calls[1].indexOf(TG) > 0);
+  ap = seqApi(["http://lama:7547"]);
+  x = await C.applyOne(ap, row, TG, 1);
+  ok("applyOne revert bila URL kembali ke nilai lama", x.state === "revert" && x.now === "http://lama:7547");
+  ap = seqApi(["http://lama:7547", TG]);
+  x = await C.applyOne(ap, row, TG, 1);
+  ok("applyOne ok pada pembacaan kedua (provisioning masih berjalan)", x.state === "ok");
+  ap = seqApi([null]);
+  x = await C.applyOne(ap, row, TG, 1);
+  ok("applyOne unknown bila tidak terbaca", x.state === "unknown");
+  ap = seqApi([TG], { tagFail: true });
+  x = await C.applyOne(ap, row, TG, 1);
+  ok("tag gagal tidak menghentikan", x.state === "ok" && x.tagged === false);
+  ap = seqApi([TG], { task: { status: 200, cr: "No contact from CPE", json: [{ _id: "t", status: "pending" }] } });
+  x = await C.applyOne(ap, row, TG, 1);
+  ok("task offline = fail tanpa membaca URL", x.state === "fail" && /No contact/.test(x.why) && !ap.calls.some((c) => /^GET api\/devices/.test(c)));
+  ap = seqApi(["HTTP://ACS.BARU:7547/"]);
+  ok("pembacaan ulang tak peka huruf besar & slash", (await C.applyOne(ap, row, TG, 1)).state === "ok");
+
+  const provs = [{ _id: "inform2", script: 'declare("InternetGatewayDevice.ManagementServer.URL", {value: 1}, {value: url});' },
+    { _id: "baru", script: 'if (!acsFree) declare("Device.ManagementServer.URL"...); // Tags.acs_bebas' }, { _id: "lain", script: "declare('x')" }, { _id: "tanpa-preset", script: "ManagementServer.URL" }];
+  const presets = [{ _id: "inform", configurations: [{ type: "provision", name: "inform2" }] }, { _id: "p2", configurations: [{ type: "provision", name: "baru" }, { type: "provision", name: "lain" }] }];
+  const f = C.forcers(presets, provs);
+  ok("forcers: inform2 tak mengenali tag", f.length === 2 && f[0].provision === "inform2" && f[0].exempt === false && f[0].presets[0] === "inform");
+  ok("forcers: provision yang mengenali tag = exempt", f[1].provision === "baru" && f[1].exempt === true);
+  ok("forcers: tanpa preset diabaikan", !f.some((z) => z.provision === "tanpa-preset" || z.provision === "lain"));
+  ok("forcers: data kosong", C.forcers(null, null).length === 0);
+
   let active = 0, max = 0, done = 0, stop = false;
   await C.pool([1, 2, 3, 4, 5, 6, 7], 3, async () => { active++; max = Math.max(max, active); await C.sleep(5); active--; done++; }, () => stop);
   ok("pool maksimal 3 bersamaan", max === 3 && done === 7);

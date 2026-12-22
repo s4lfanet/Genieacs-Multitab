@@ -72,6 +72,7 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:var(--soft)}
   <div class="sum" id="sum"></div>
 </div>
 
+<div id="warn"></div>
 <div id="msg"></div>
 <table><thead><tr><th></th><th>Username PPPoE</th><th>SN</th><th>Merk / model</th><th>Online</th><th>URL ACS sekarang</th><th>Hasil</th></tr></thead><tbody id="rows"></tbody></table>
 
@@ -154,6 +155,34 @@ function verdict(r,e,now){
   if(age<WAIT_MS)return {k:"wait",t:"diterima ONT; cek lagi "+Math.ceil((WAIT_MS-age)/60000)+" menit lagi",c:""};
   return {k:"moved",t:"tidak inform lagi ke sini: kemungkinan sudah pindah",c:"ok"};
 }
+// ---- verifikasi & pengecualian provision ----
+// Provision (mis. inform2) yang mengatur ManagementServer.URL mengembalikan URL ke nilai tetapnya pada sesi yang sama, sehingga task
+// "berhasil" tetapi nilainya kembali. Karena itu nilai dibaca ulang sesudah task, dan ONT diberi tag acs_bebas (dikenali inform2 versi baru).
+var ACS_TAG="acs_bebas";
+function readUrl(api,id,param){
+  return api("GET","api/devices/?filter="+encodeURIComponent('DeviceID.ID = "'+id+'"')+"&projection="+encodeURIComponent(param)).then(function(r){
+    var d=r.json&&r.json[0];return d?String(val(d,param)):null},function(){return null});
+}
+function applyOne(api,r,target,wait){
+  var task={name:"setParameterValues",parameterValues:[[r.param,target,"xsd:string"]]};
+  return api("POST","api/devices/"+encodeURIComponent(r.id)+"/tags",(function(o){o[ACS_TAG]=true;return o})({})).then(function(t){return t.status>=200&&t.status<300},function(){return false}).then(function(tagged){
+    return sendTask(api,r.id,task,wait,2).then(function(x){
+      if(!x.ok)return {state:"fail",why:x.why,tagged:tagged};
+      function check(left){return sleep(wait).then(function(){return readUrl(api,r.id,r.param)}).then(function(u){
+        if(u!==null&&sameUrl(u,target))return {state:"ok",tagged:tagged};
+        if(left>0)return check(left-1);
+        return {state:u===null?"unknown":"revert",now:u,tagged:tagged}})}
+      return check(1);
+    })});
+}
+// Provision yang menyebut ManagementServer.URL dan dipakai preset: kandidat pengembali URL. exempt = mengenali tag acs_bebas.
+function forcers(presets,provs){
+  var out=[];(provs||[]).forEach(function(p){
+    var sc=String(p.script||"");if(sc.indexOf("ManagementServer.URL")<0)return;
+    var ps=(presets||[]).filter(function(x){return (x.configurations||[]).some(function(c){return c.type==="provision"&&c.name===p._id})}).map(function(x){return x._id});
+    if(ps.length)out.push({provision:p._id,presets:ps,exempt:sc.indexOf(ACS_TAG)>=0})});
+  return out;
+}
 /*ENDCORE*/
 
 function $(i){return document.getElementById(i)}
@@ -218,6 +247,16 @@ function draw(){
     tb.appendChild(tr)});
   counts();
 }
+function checkForcers(){
+  var w=$("warn");w.textContent="";
+  return Promise.all([api("GET","api/presets/"),api("GET","api/provisions/")]).then(function(a){
+    if(a[0].status!==200||a[1].status!==200||!Array.isArray(a[0].json)||!Array.isArray(a[1].json))return;
+    forcers(a[0].json,a[1].json).forEach(function(f){
+      var t=f.exempt?"Preset "+f.presets.join(", ")+" memakai provision \""+f.provision+"\" yang mengatur URL ACS, tetapi mengenali tag "+ACS_TAG+": penggantian lewat halaman ini aman (ONT diberi tag itu otomatis).":
+        "PERHATIAN: preset "+f.presets.join(", ")+" memakai provision \""+f.provision+"\" yang mengatur ManagementServer.URL dan tidak mengenali tag "+ACS_TAG+". Penggantian URL akan DIKEMBALIKAN ke nilai tetap di provision itu pada sesi yang sama (terlihat \"berhasil\" tetapi URL tidak berubah). Perbarui isi provision dengan versi terbaru di repo (docs/ACS-URL-MASSAL.md) atau nonaktifkan preset itu dulu.";
+      w.appendChild(el("div",{"class":"msg "+(f.exempt?"ok":"er"),text:t}))})
+  }).catch(function(){});
+}
 function load(){
   say("Memuat daftar ONT…");
   var proj=["DeviceID.ID","DeviceID.SerialNumber","DeviceID.ProductClass","DeviceID.Manufacturer","VirtualParameters.pppoeUsername","Events.Inform",P_IGD,P_TR181].join(",");
@@ -230,21 +269,24 @@ function load(){
   }).catch(function(e){say("Gagal memuat: "+e.message,"er")});
 }
 function run(list,target,label){
-  busy=true;stopping=false;var ok=0,fail=0;
+  busy=true;stopping=false;var ok=0,fail=0,back=0;
   list.forEach(function(r){result[r.id]={t:"menunggu",c:""}});draw();
   return pool(list,3,function(r){
     result[r.id]={t:label+"…",c:""};draw();
     var from=r.url;
-    return sendTask(api,r.id,{name:"setParameterValues",parameterValues:[[r.param,target,"xsd:string"]]},5000,2).then(function(x){
-      if(x.ok){ok++;r.url=target;delete sel[r.id];result[r.id]={t:"diterima ONT: URL diganti",c:"ok"};putLog(r.id,{at:Date.now(),from:from,to:target,pppoe:r.pppoe,sn:r.sn})}
+    return applyOne(api,r,target,4000).then(function(x){
+      if(x.state==="ok"){ok++;r.url=target;delete sel[r.id];result[r.id]={t:"terverifikasi: URL baru tersimpan di ACS",c:"ok"};putLog(r.id,{at:Date.now(),from:from,to:target,pppoe:r.pppoe,sn:r.sn})}
+      else if(x.state==="unknown"){ok++;delete sel[r.id];result[r.id]={t:"diterima ONT, nilai belum bisa dibaca ulang",c:"warn"};putLog(r.id,{at:Date.now(),from:from,to:target,pppoe:r.pppoe,sn:r.sn})}
+      else if(x.state==="revert"){back++;r.url=x.now||r.url;result[r.id]={t:"URL KEMBALI ke "+shortUrl(x.now)+": dipaksa provision/preset, atau ditolak ONT",c:"bad"}}
       else{fail++;result[r.id]={t:x.why,c:"bad"}}
-      say(label+": "+(ok+fail)+" dari "+list.length+" diproses ("+ok+" diterima, "+fail+" gagal)");draw()})
+      say(label+": "+(ok+fail+back)+" dari "+list.length+" diproses ("+ok+" tersimpan, "+back+" kembali, "+fail+" gagal)");draw()})
   },function(){return stopping}).then(function(){
     list.forEach(function(r){if(result[r.id]&&result[r.id].t==="menunggu")result[r.id]={t:"tidak dijalankan",c:"warn"}});
     busy=false;fillFilters();draw();
-    var m=el("div",{"class":"msg "+(fail?"er":"ok")});
-    m.appendChild(document.createTextNode(label+" selesai: "+ok+" diterima ONT, "+fail+" gagal."+(fail?" Yang gagal tetap terpilih (lihat kolom Hasil).":"")));
-    if(ok){var sm=el("small",{text:"\"Diterima\" berarti ONT sudah memakai URL baru dan akan pindah ke ACS tujuan; GenieACS ini tidak bisa mengonfirmasinya langsung. Tunggu ±20 menit lalu tekan \"Muat ulang & periksa hasil\": ONT yang berhenti inform ke sini ditandai \"kemungkinan sudah pindah\". Pastikan juga ONT itu muncul di ACS tujuan."});m.appendChild(sm)}
+    var m=el("div",{"class":"msg "+(fail||back?"er":"ok")});
+    m.appendChild(document.createTextNode(label+" selesai: "+ok+" tersimpan, "+back+" kembali ke URL lama, "+fail+" gagal."+(fail||back?" Yang bermasalah tetap terpilih (lihat kolom Hasil).":"")));
+    if(back)m.appendChild(el("small",{text:"\"Kembali\" berarti ONT sempat menerima URL baru tetapi ACS ini menemukan nilai lama lagi, hampir pasti karena provision/preset yang menyetel ManagementServer.URL (mis. preset inform -> provision inform2). Lihat peringatan di atas halaman dan docs/ACS-URL-MASSAL.md."}));
+    if(ok){m.appendChild(el("small",{text:"\"Tersimpan\" berarti URL baru sudah terbaca di ACS ini; ONT akan pindah ke ACS tujuan dan tidak lagi terlihat di sini. Tunggu ±20 menit lalu tekan \"Muat ulang & periksa hasil\". Pastikan juga ONT itu muncul di ACS tujuan."}))}
     $("msg").textContent="";$("msg").appendChild(m);window.scrollTo(0,0)});
 }
 // daftar pelanggan untuk dialog konfirmasi (paling banyak 10 baris)
@@ -274,7 +316,7 @@ $("csv").onclick=function(){
 $("target").placeholder="URL ACS tujuan, mis. http://"+(location.hostname||"acs.contoh.id")+":7547";
 ["q","fvendor","furl","fstate"].forEach(function(i){$(i).oninput=draw});$("target").oninput=counts;
 window.addEventListener("beforeunload",function(e){if(busy){e.preventDefault();e.returnValue=""}});
-load();
+checkForcers();load();
 </script>
 </body>
 </html>
