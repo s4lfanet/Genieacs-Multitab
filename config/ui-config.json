@@ -405,7 +405,7 @@
  },
  {
   "_id": "ui.device.1.components.3.parameters.2.element.attributes.href",
-  "value": "\"http://\"||ENCODEURICOMPONENT(VirtualParameters.pppoeIP)"
+  "value": "CASE WHEN DeviceID.Manufacturer = \"ALCL\" THEN \"https://\" ELSE \"http://\" END||ENCODEURICOMPONENT(VirtualParameters.pppoeIP)"
  },
  {
   "_id": "ui.device.1.components.3.parameters.2.element.attributes.target",
@@ -433,7 +433,7 @@
  },
  {
   "_id": "ui.device.1.components.3.parameters.3.element.attributes.href",
-  "value": "\"http://\"||ENCODEURICOMPONENT(VirtualParameters.IPTR069)"
+  "value": "CASE WHEN DeviceID.Manufacturer = \"ALCL\" THEN \"https://\" ELSE \"http://\" END||ENCODEURICOMPONENT(VirtualParameters.IPTR069)"
  },
  {
   "_id": "ui.device.1.components.3.parameters.3.element.attributes.target",
@@ -16501,7 +16501,7 @@
  },
  {
   "_id": "ui.index.8.element.attributes.href",
-  "value": "\"http://\"||ENCODEURICOMPONENT(VirtualParameters.pppoeIP)"
+  "value": "CASE WHEN DeviceID.Manufacturer = \"ALCL\" THEN \"https://\" ELSE \"http://\" END||ENCODEURICOMPONENT(VirtualParameters.pppoeIP)"
  },
  {
   "_id": "ui.index.8.element.attributes.target",
@@ -16529,7 +16529,7 @@
  },
  {
   "_id": "ui.index.9.element.attributes.href",
-  "value": "\"http://\"||ENCODEURICOMPONENT(VirtualParameters.IPTR069)"
+  "value": "CASE WHEN DeviceID.Manufacturer = \"ALCL\" THEN \"https://\" ELSE \"http://\" END||ENCODEURICOMPONENT(VirtualParameters.IPTR069)"
  },
  {
   "_id": "ui.index.9.element.attributes.target",
